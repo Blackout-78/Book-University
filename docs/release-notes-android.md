@@ -1,4 +1,6 @@
-**Fixed in this version:** the installed app had no icon or Open button because the app's own code was missing from the APK. Rebuilt with Avalonia 11.3. Update over v0.6.1 (same signing key).
+**v0.6.3:** if the app fails to start, it now shows a crash report on screen (send a screenshot of it).
+
+**Fixed in v0.6.2:** the installed app had no icon or Open button because the app's own code was missing from the APK. Rebuilt with Avalonia 11.3. Update over v0.6.1 (same signing key).
 
 Book University for Android: an offline, private PDF reader. No accounts, no tracking, no network access.
 

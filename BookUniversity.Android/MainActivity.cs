@@ -1,5 +1,6 @@
 using Android.App;
 using Android.Content.PM;
+using Android.OS;
 using Avalonia.Android;
 
 namespace BookUniversity;
@@ -13,4 +14,41 @@ namespace BookUniversity;
                            ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.KeyboardHidden)]
 public class MainActivity : AvaloniaMainActivity<MobileApp>
 {
+    private string CrashFile => System.IO.Path.Combine(FilesDir!.AbsolutePath, "crash.txt");
+
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Save(e.ExceptionObject?.ToString());
+        AndroidEnvironment.UnhandledExceptionRaiser += (_, e) => Save(e.Exception.ToString());
+        try
+        {
+            base.OnCreate(savedInstanceState);
+        }
+        catch (Exception ex)
+        {
+            Save(ex.ToString());
+        }
+        ShowSavedCrash();
+    }
+
+    private void Save(string? text)
+    {
+        try { System.IO.File.WriteAllText(CrashFile, text ?? "unknown error"); } catch { }
+    }
+
+    private void ShowSavedCrash()
+    {
+        try
+        {
+            if (!System.IO.File.Exists(CrashFile)) return;
+            var text = System.IO.File.ReadAllText(CrashFile);
+            System.IO.File.Delete(CrashFile);
+            new AlertDialog.Builder(this)!
+                .SetTitle("Book University crash report")!
+                .SetMessage(text.Length > 3500 ? text.Substring(0, 3500) : text)!
+                .SetPositiveButton("OK", (s, a) => { })!
+                .Show();
+        }
+        catch { }
+    }
 }

@@ -2,6 +2,9 @@
 
 Offline, private PDF reader for Windows, Linux and Android.
 
+## v0.6.3 (build 9)
+- Android: shows a crash report on screen if the app fails to start, so the cause can be fixed.
+
 ## v0.6.2 (build 8)
 - Fixed: the Android app had no icon or Open button after install (the app's own code was missing from the APK). Updated Avalonia to 11.3 to fix the build.
 
