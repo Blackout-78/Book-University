@@ -53,13 +53,22 @@ jobs:
       - name: Build signed APK
         if: env.HAVE_KEYS == 'true'
         run: >
-          dotnet publish BookUniversity.Android/BookUniversity.Android.csproj -c Release -o out
+          dotnet publish BookUniversity.Android/BookUniversity.Android.csproj -c Release -o out "-flp:logfile=build.log;verbosity=diagnostic"
           -p:ApplicationDisplayVersion=$V -p:ApplicationVersion=$B
           -p:AndroidKeyStore=true
           -p:AndroidSigningKeyStore="$RUNNER_TEMP/release.keystore"
           -p:AndroidSigningStorePass=env:KS_PASS
           -p:AndroidSigningKeyAlias="$KEY_ALIAS"
           -p:AndroidSigningKeyPass=env:KS_PASS
+      - name: Build log evidence
+        if: always() && env.HAVE_KEYS == 'true'
+        run: |
+          echo "--- target runs"
+          grep -E "Target \"(_ResolveAssemblies|_GenerateJavaStubs|_LinkAssembliesNoShrink|_CopyIntermediateAssembly|CompileAvaloniaXaml|_CreateBaseApk|_BuildApkEmbed)\"" build.log | sort | uniq -c | head -20
+          echo "--- skipped"
+          grep -E "Skipping target \"(_ResolveAssemblies|_GenerateJavaStubs|_LinkAssembliesNoShrink|CompileAvaloniaXaml)\"" build.log | head
+          echo "--- mentions of app dll"
+          grep -n "BookUniversity.Android.dll" build.log | cut -c1-260 | head -40
       - name: Find APK
         if: env.HAVE_KEYS == 'true'
         run: |
