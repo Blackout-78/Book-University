@@ -67,10 +67,10 @@ jobs:
           grep -E "Target \"(_ResolveAssemblies|_GenerateJavaStubs|_LinkAssembliesNoShrink|_CopyIntermediateAssembly|CompileAvaloniaXaml|_CreateBaseApk|_BuildApkEmbed)\"" build.log | sort | uniq -c | head -20
           echo "--- skipped"
           grep -E "Skipping target \"(_ResolveAssemblies|_GenerateJavaStubs|_LinkAssembliesNoShrink|CompileAvaloniaXaml)\"" build.log | head
-          echo "--- GenerateJavaStubs task"
-          awk '/Task "GenerateJavaStubs"/{f=1;n=0} f{print;n++} n>70{f=0}' build.log | grep -v -i -E "KS_PASS|KEYSTORE|PASS|KEY_ALIAS" | cut -c1-240 | head -90
-          echo "--- ResolveAssemblies task"
-          awk '/Task "ResolveAssemblies"/{f=1;n=0} f{print;n++} n>60{f=0}' build.log | grep -v -i -E "KS_PASS|KEYSTORE|PASS|KEY_ALIAS" | cut -c1-240 | head -70
+          echo "--- GenerateJavaStubs: parameter names"
+          awk '/Task "GenerateJavaStubs"/{f=1} f&&/Task Parameter:/{print} /Done executing task "GenerateJavaStubs"/{f=0}' build.log | sed -E 's/\(TaskId.*//' | cut -c1-200 | grep -v -i -E "PASS|KEY" | head -40
+          echo "--- GenerateJavaStubs: item paths (non-framework)"
+          awk '/Task "GenerateJavaStubs"/{f=1} f{print} /Done executing task "GenerateJavaStubs"/{f=0}' build.log | grep -E "^ {20,32}[A-Za-z./_-][^ =;]*\.dll$" | grep -v -E "/android/assets/(System|Microsoft|Mono|netstandard|mscorlib|Java)" | sort | uniq -c | head -60
           echo "--- mentions of app dll"
           true
       - name: Find APK
