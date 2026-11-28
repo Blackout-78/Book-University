@@ -26,7 +26,7 @@ jobs:
         run: |
           HAVE=true
           for n in KEYSTORE_BASE64 KS_PASS KEY_ALIAS; do
-            if [ -z "${!n}" ]; then HAVE=false; fi
+            if [ -z "${!n}" ]; then HAVE=false; echo "::warning::Empty or missing: $n"; fi
           done
           echo "HAVE_KEYS=$HAVE" >> "$GITHUB_ENV"
       - uses: actions/setup-dotnet@v4
