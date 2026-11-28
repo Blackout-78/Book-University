@@ -53,26 +53,13 @@ jobs:
       - name: Build signed APK
         if: env.HAVE_KEYS == 'true'
         run: >
-          dotnet publish BookUniversity.Android/BookUniversity.Android.csproj -c Release "-flp:logfile=build.log;verbosity=diagnostic"
+          dotnet publish BookUniversity.Android/BookUniversity.Android.csproj -c Release
           -p:ApplicationDisplayVersion=$V -p:ApplicationVersion=$B
           -p:AndroidKeyStore=true
           -p:AndroidSigningKeyStore="$RUNNER_TEMP/release.keystore"
           -p:AndroidSigningStorePass=env:KS_PASS
           -p:AndroidSigningKeyAlias="$KEY_ALIAS"
           -p:AndroidSigningKeyPass=env:KS_PASS
-      - name: Build log evidence
-        if: always() && env.HAVE_KEYS == 'true'
-        run: |
-          echo "--- target runs"
-          grep -E "Target \"(_ResolveAssemblies|_GenerateJavaStubs|_LinkAssembliesNoShrink|_CopyIntermediateAssembly|CompileAvaloniaXaml|_CreateBaseApk|_BuildApkEmbed)\"" build.log | sort | uniq -c | head -20
-          echo "--- skipped"
-          grep -E "Skipping target \"(_ResolveAssemblies|_GenerateJavaStubs|_LinkAssembliesNoShrink|CompileAvaloniaXaml)\"" build.log | head
-          echo "--- GenerateJavaStubs: parameter names"
-          awk '/Task "GenerateJavaStubs"/{f=1} f&&/Task Parameter:/{print} /Done executing task "GenerateJavaStubs"/{f=0}' build.log | sed -E 's/\(TaskId.*//' | cut -c1-200 | grep -v -i -E "PASS|KEY" | head -40
-          echo "--- GenerateJavaStubs: item paths (non-framework)"
-          awk '/Task "GenerateJavaStubs"/{f=1} f{print} /Done executing task "GenerateJavaStubs"/{f=0}' build.log | grep -E "^ {20,32}[A-Za-z./_-][^ =;]*\.dll$" | grep -v -E "/android/assets/(System|Microsoft|Mono|netstandard|mscorlib|Java)" | sort | uniq -c | head -60
-          echo "--- mentions of app dll"
-          true
       - name: Find APK
         if: env.HAVE_KEYS == 'true'
         run: |
@@ -80,23 +67,6 @@ jobs:
           test -n "$APK" || { echo "::error::No signed APK found"; find BookUniversity.Android/bin -name '*.apk'; exit 1; }
           cp "$APK" "BookUniversity-Android-v$V.apk"
           echo "APK=BookUniversity-Android-v$V.apk" >> "$GITHUB_ENV"
-      - name: Debug where the app assembly went
-        if: env.HAVE_KEYS == 'true'
-        run: |
-          echo "--- dlls named BookUniversity.Android"
-          find BookUniversity.Android out -iname 'BookUniversity.Android*' 2>/dev/null | head -30
-          echo "--- obj/Release folders"
-          ls -R BookUniversity.Android/obj/Release 2>/dev/null | head -60
-          echo "--- assemblies in apk"
-          echo "--- generated manifest activities"
-          grep -n -i "activity" BookUniversity.Android/obj/Release/net8.0-android34.0/android/AndroidManifest.xml | head -20 || true
-          echo "--- acw-map"
-          grep -i -c "BookUniversity" BookUniversity.Android/obj/Release/net8.0-android34.0/acw-map.txt || true
-          echo "--- publish outputs"
-          grep -i -E "BookUniversity|PdfPig|PDFtoImage" BookUniversity.Android/obj/Release/net8.0-android34.0/PublishOutputs.*.txt | head -20 || true
-          echo "--- apk assemblies dir"
-          unzip -l "$APK" | grep -i -E "assemblies/|BookUniversity" | head -30
-          unzip -p "$APK" assemblies/assemblies.manifest | awk '{print $NF}' | grep -i -E "BookUniversity|PDFtoImage|PdfPig" || echo "none of ours in apk"
       - name: Verify launcher activity
         if: env.HAVE_KEYS == 'true'
         run: |

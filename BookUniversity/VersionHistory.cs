@@ -6,6 +6,7 @@ internal static class VersionHistory
 
     public static readonly string[] Lines =
     {
+        "v0.6.2 (build 8): Fixed Android app missing its Open button after install",
         "v0.6.1 (build 7): Settings page with version history",
         "v0.6.0 (build 6): Android app, progress bars, signed APK on GitHub Releases",
         "v0.5.0 (build 5): Type a zoom number (25 to 400)",

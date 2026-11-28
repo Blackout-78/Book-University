@@ -1,4 +1,6 @@
-First Android release of Book University: an offline, private PDF reader. No accounts, no tracking, no network access.
+**Fixed in this version:** the installed app had no icon or Open button because the app's own code was missing from the APK. Rebuilt with Avalonia 11.3. Update over v0.6.1 (same signing key).
+
+Book University for Android: an offline, private PDF reader. No accounts, no tracking, no network access.
 
 **Added**
 - Library: add many PDFs at once (files or a whole folder). PDFs are copied into the app's own storage, and the last page read is remembered per PDF.
