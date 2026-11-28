@@ -75,12 +75,20 @@ jobs:
           echo "--- obj/Release folders"
           ls -R BookUniversity.Android/obj/Release 2>/dev/null | head -60
           echo "--- assemblies in apk"
+          echo "--- generated manifest activities"
+          grep -n -i "activity" BookUniversity.Android/obj/Release/net8.0-android34.0/android/AndroidManifest.xml | head -20 || true
+          echo "--- acw-map"
+          grep -i -c "BookUniversity" BookUniversity.Android/obj/Release/net8.0-android34.0/acw-map.txt || true
+          echo "--- publish outputs"
+          grep -i -E "BookUniversity|PdfPig|PDFtoImage" BookUniversity.Android/obj/Release/net8.0-android34.0/PublishOutputs.*.txt | head -20 || true
+          echo "--- apk assemblies dir"
+          unzip -l "$APK" | grep -i -E "assemblies/|BookUniversity" | head -30
           unzip -p "$APK" assemblies/assemblies.manifest | awk '{print $NF}' | grep -i -E "BookUniversity|PDFtoImage|PdfPig" || echo "none of ours in apk"
       - name: Verify launcher activity
         if: env.HAVE_KEYS == 'true'
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/aapt2" dump badging "$APK" | grep -E "launchable-activity|application-label:" || { echo "::error::APK has no launcher activity (app code missing)"; exit 1; }
+          "$BT/aapt2" dump badging "$APK" | grep -E "launchable-activity" || { echo "::error::APK has no launcher activity (app code missing)"; exit 1; }
       - name: Verify signature and permissions
         if: env.HAVE_KEYS == 'true'
         run: |
