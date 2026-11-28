@@ -28,6 +28,8 @@ public class MainActivity : AvaloniaMainActivity<MobileApp>
         catch (Exception ex)
         {
             Save(ex.ToString());
+            Android.Util.Log.Error("BookUniversity", "STARTUP FAILURE: " + ex);
+            throw;
         }
         ShowSavedCrash();
     }
