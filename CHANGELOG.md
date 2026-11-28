@@ -2,6 +2,9 @@
 
 Offline, private PDF reader for Windows, Linux and Android.
 
+## v0.6.5 (build 11)
+- Android: pinch to zoom in the reader (25 to 400), with a percentage badge. Zoom box and lock stay in sync.
+
 ## v0.6.4 (build 10)
 - Fixed: Android app crashed on open (wrong app theme). Tested on an Android 14 emulator.
 

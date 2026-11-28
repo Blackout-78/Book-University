@@ -119,6 +119,7 @@
             <ListBox x:Name="ResultsList" MaxHeight="220" Background="Transparent" />
           </StackPanel>
         </Border>
+        <Grid>
         <ScrollViewer x:Name="PageScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
           <Grid>
             <Image x:Name="PageImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Top" />
@@ -126,6 +127,10 @@
                        VerticalAlignment="Center" TextWrapping="Wrap" Margin="24" />
           </Grid>
         </ScrollViewer>
+        <Border x:Name="PinchBadge" IsVisible="False" Background="#161C2E" BorderBrush="#7FA6FF" BorderThickness="1" CornerRadius="14" Padding="14,4" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" IsHitTestVisible="False">
+          <TextBlock x:Name="PinchText" Foreground="#7FA6FF" FontSize="14" />
+        </Border>
+        </Grid>
       </DockPanel>
 
     </Grid>

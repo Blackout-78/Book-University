@@ -1,3 +1,5 @@
+**Added in v0.6.5:** pinch to zoom in the reader (25 to 400%) with a percentage badge. Spread two fingers to zoom in, pinch to zoom out.
+
 **Fixed in v0.6.4:** the app crashed on open (wrong app theme). Now launches on an Android 14 emulator.
 
 **v0.6.3:** if the app fails to start, it now shows a crash report on screen (send a screenshot of it).

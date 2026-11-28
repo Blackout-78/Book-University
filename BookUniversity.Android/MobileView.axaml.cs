@@ -40,6 +40,9 @@ public partial class MobileView : UserControl
     private readonly TextBlock _pageText, _percentText, _statusText, _titleText, _libStatus, _bookmarksEmpty;
     private readonly Image _image;
     private readonly ScrollViewer _scroll;
+    private readonly Border _pinchBadge;
+    private readonly TextBlock _pinchText;
+    private int _pinchBase, _pinchZoom;
     private readonly ToggleButton _lock, _night;
     private readonly ProgressBar _progress;
     private readonly ListBox _resultsList, _libList, _allBookmarksList;
@@ -69,6 +72,8 @@ public partial class MobileView : UserControl
         _bookmarksEmpty = this.FindControl<TextBlock>("BookmarksEmpty")!;
         _image = this.FindControl<Image>("PageImage")!;
         _scroll = this.FindControl<ScrollViewer>("PageScroll")!;
+        _pinchBadge = this.FindControl<Border>("PinchBadge")!;
+        _pinchText = this.FindControl<TextBlock>("PinchText")!;
         _lock = this.FindControl<ToggleButton>("ZoomLockButton")!;
         _night = this.FindControl<ToggleButton>("NightButton")!;
         _progress = this.FindControl<ProgressBar>("ReadProgress")!;
@@ -120,6 +125,27 @@ public partial class MobileView : UserControl
         _bookmarkButton.Click += (_, _) => ToggleBookmark();
         _night.IsCheckedChanged += async (_, _) => { if (_pdf != null) await RenderAsync(keepScroll: true); };
         _scroll.SizeChanged += (_, _) => ApplyImageWidth();
+        // Pinch zoom: scale the shown page live, then redraw sharp when the fingers lift.
+        _scroll.GestureRecognizers.Add(new PinchGestureRecognizer());
+        Gestures.AddPinchHandler(_scroll, (_, e) =>
+        {
+            if (_pdf == null) return;
+            if (_pinchBase == 0) _pinchBase = _zoom;
+            _pinchZoom = Math.Clamp((int)Math.Round(_pinchBase * e.Scale), 25, 400);
+            var w = _scroll.Bounds.Width > 0 ? _scroll.Bounds.Width : 360;
+            _image.Width = w * _pinchZoom / 100.0;
+            _pinchText.Text = _pinchZoom + "%";
+            _pinchBadge.IsVisible = true;
+            e.Handled = true;
+        });
+        Gestures.AddPinchEndedHandler(_scroll, async (_, _) =>
+        {
+            _pinchBadge.IsVisible = false;
+            var z = _pinchZoom;
+            _pinchBase = 0;
+            _pinchZoom = 0;
+            if (_pdf != null && z != 0 && z != _zoom) await SetZoomAsync(z);
+        });
         _resultsList.SelectionChanged += async (_, _) =>
         {
             var i = _resultsList.SelectedIndex;
