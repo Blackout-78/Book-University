@@ -2,6 +2,9 @@
 
 Offline, private PDF reader for Windows, Linux and Android.
 
+## v0.6.4 (build 10)
+- Fixed: Android app crashed on open (wrong app theme). Tested on an Android 14 emulator.
+
 ## v0.6.3 (build 9)
 - Android: shows a crash report on screen if the app fails to start, so the cause can be fixed.
 

@@ -1,3 +1,5 @@
+**Fixed in v0.6.4:** the app crashed on open (wrong app theme). Now launches on an Android 14 emulator.
+
 **v0.6.3:** if the app fails to start, it now shows a crash report on screen (send a screenshot of it).
 
 **Fixed in v0.6.2:** the installed app had no icon or Open button because the app's own code was missing from the APK. Rebuilt with Avalonia 11.3. Update over v0.6.1 (same signing key).
