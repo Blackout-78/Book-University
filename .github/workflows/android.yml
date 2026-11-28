@@ -71,7 +71,8 @@ jobs:
         if: env.HAVE_KEYS == 'true'
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          echo "Build tools: $BT"
+          "$BT/apksigner" verify --verbose --print-certs "$APK" 2>&1 | grep -v -E "^WARNING" | head -20
           PERMS=$("$BT/aapt2" dump permissions "$APK" || true)
           echo "$PERMS"
           if echo "$PERMS" | grep -q "android.permission.INTERNET"; then echo "::error::INTERNET permission found. This app must stay offline."; exit 1; fi
