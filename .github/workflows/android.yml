@@ -67,8 +67,12 @@ jobs:
           grep -E "Target \"(_ResolveAssemblies|_GenerateJavaStubs|_LinkAssembliesNoShrink|_CopyIntermediateAssembly|CompileAvaloniaXaml|_CreateBaseApk|_BuildApkEmbed)\"" build.log | sort | uniq -c | head -20
           echo "--- skipped"
           grep -E "Skipping target \"(_ResolveAssemblies|_GenerateJavaStubs|_LinkAssembliesNoShrink|CompileAvaloniaXaml)\"" build.log | head
+          echo "--- GenerateJavaStubs task"
+          awk '/Task "GenerateJavaStubs"/{f=1;n=0} f{print;n++} n>70{f=0}' build.log | grep -v -i -E "KS_PASS|KEYSTORE|PASS|KEY_ALIAS" | cut -c1-240 | head -90
+          echo "--- ResolveAssemblies task"
+          awk '/Task "ResolveAssemblies"/{f=1;n=0} f{print;n++} n>60{f=0}' build.log | grep -v -i -E "KS_PASS|KEYSTORE|PASS|KEY_ALIAS" | cut -c1-240 | head -70
           echo "--- mentions of app dll"
-          grep -n "BookUniversity.Android.dll" build.log | cut -c1-260 | head -40
+          true
       - name: Find APK
         if: env.HAVE_KEYS == 'true'
         run: |
