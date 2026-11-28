@@ -53,7 +53,7 @@ jobs:
       - name: Build signed APK
         if: env.HAVE_KEYS == 'true'
         run: >
-          dotnet publish BookUniversity.Android/BookUniversity.Android.csproj -c Release -o out "-flp:logfile=build.log;verbosity=diagnostic"
+          dotnet publish BookUniversity.Android/BookUniversity.Android.csproj -c Release "-flp:logfile=build.log;verbosity=diagnostic"
           -p:ApplicationDisplayVersion=$V -p:ApplicationVersion=$B
           -p:AndroidKeyStore=true
           -p:AndroidSigningKeyStore="$RUNNER_TEMP/release.keystore"
@@ -76,8 +76,8 @@ jobs:
       - name: Find APK
         if: env.HAVE_KEYS == 'true'
         run: |
-          APK=$(find out -name '*-Signed.apk' | head -1)
-          test -n "$APK" || { echo "::error::No signed APK found"; find out -name '*.apk'; exit 1; }
+          APK=$(find BookUniversity.Android/bin -name '*-Signed.apk' | head -1)
+          test -n "$APK" || { echo "::error::No signed APK found"; find BookUniversity.Android/bin -name '*.apk'; exit 1; }
           cp "$APK" "BookUniversity-Android-v$V.apk"
           echo "APK=BookUniversity-Android-v$V.apk" >> "$GITHUB_ENV"
       - name: Debug where the app assembly went
