@@ -1,0 +1,40 @@
+name: android-test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download latest release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download android-latest -R "$GITHUB_REPOSITORY" -p '*.apk' -O app.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Write test script
+        run: |
+          cat > test-run.sh <<'SH'
+          adb install -r app.apk
+          adb logcat -c
+          adb shell monkey -p com.blackout78.bookuniversity -c android.intent.category.LAUNCHER 1
+          sleep 20
+          echo "=== process alive?"
+          adb shell pidof com.blackout78.bookuniversity || echo "NOT RUNNING"
+          echo "=== crash buffer"
+          adb logcat -d -b crash | tail -80
+          echo "=== filtered main log"
+          adb logcat -d | grep -E "FATAL|AndroidRuntime|monodroid|mono-rt|DOTNET|Unhandled|Exception|bookuniversity" | tail -80
+          SH
+      - name: Run on emulator (AOSP image, no Google services)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          script: bash test-run.sh
