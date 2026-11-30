@@ -2,6 +2,9 @@
 
 Offline, private PDF reader for Windows, Linux and Android.
 
+## v0.7.0 (build 12)
+- Android: new Library screen. Cover grid (first page of each PDF, made on the phone), Continue Reading card, filters (All, Reading, Finished, Unread), search, and a + button for Add files or Add folder.
+
 ## v0.6.5 (build 11)
 - Android: pinch to zoom in the reader (25 to 400), with a percentage badge. Zoom box and lock stay in sync.
 

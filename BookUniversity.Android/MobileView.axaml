@@ -7,39 +7,90 @@
 
     <Grid Grid.Row="0">
 
-      <DockPanel x:Name="LibraryRoot">
-        <Border DockPanel.Dock="Top" Background="#161C2E" Padding="14,10">
-          <TextBlock Text="Book University" Foreground="#E6E9F2" FontSize="18" FontWeight="SemiBold" />
-        </Border>
-        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,*" Margin="14,8">
-          <Button x:Name="AddFilesButton" Content="Add files" Height="48" Margin="0,0,4,0"
-                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  Background="#2F5BD6" Foreground="White" />
-          <Button x:Name="AddFolderButton" Grid.Column="1" Content="Add folder" Height="48" Margin="4,0,0,0"
-                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-        </Grid>
-        <StackPanel DockPanel.Dock="Top" Margin="14,10,14,0" Spacing="6">
-          <TextBox x:Name="LibSearchBox" Height="44" Watermark="Search your library" />
-          <TextBlock x:Name="LibStatus" Foreground="#8D9AB8" FontSize="13" TextWrapping="Wrap" />
-        </StackPanel>
-        <ListBox x:Name="LibList" Margin="8,4,8,0" Background="Transparent">
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="local:LibraryRow">
-              <Grid ColumnDefinitions="*,Auto" Margin="4,6">
-                <StackPanel Spacing="4" VerticalAlignment="Center">
-                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" Foreground="#E6E9F2" FontSize="15" />
-                  <TextBlock Text="{Binding Subtitle}" Foreground="#8D9AB8" FontSize="12" />
-                  <ProgressBar Value="{Binding Percent}" Minimum="0" Maximum="100" Height="4" MinHeight="4"
-                               Foreground="#7FA6FF" Background="#232E4A" />
-                </StackPanel>
-                <Button Grid.Column="1" Content="✕" Tag="{Binding Id}" Width="48" Height="48" Margin="8,0,0,0"
-                        Background="Transparent" Foreground="#8D9AB8" VerticalAlignment="Center"
-                        HorizontalContentAlignment="Center" />
+      <Grid x:Name="LibraryRoot">
+        <ScrollViewer>
+          <StackPanel Margin="16,16,16,96" Spacing="14">
+            <TextBox x:Name="LibSearchBox" Height="46" CornerRadius="23" Watermark="Search your library" />
+            <TextBlock x:Name="LibStatus" Foreground="#8D9AB8" FontSize="13" TextWrapping="Wrap" />
+            <Button x:Name="ContinueCard" IsVisible="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    Background="#161C2E" BorderBrush="#222C44" BorderThickness="1" CornerRadius="16" Padding="12">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Width="72" Height="100" CornerRadius="8" ClipToBounds="True" Background="#1F2C52">
+                  <Image x:Name="ContinueCover" Stretch="UniformToFill" />
+                </Border>
+                <Grid Grid.Column="1" Margin="12,0,0,0" RowDefinitions="Auto,Auto,Auto,*,Auto">
+                  <TextBlock Text="CONTINUE READING" Foreground="#8D9AB8" FontSize="11" LetterSpacing="1" />
+                  <TextBlock x:Name="ContinueTitle" Grid.Row="1" Foreground="#E6E9F2" FontSize="17" FontWeight="SemiBold"
+                             Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                  <TextBlock x:Name="ContinueSub" Grid.Row="2" Foreground="#8D9AB8" FontSize="12" Margin="0,2,0,0" />
+                  <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="0,0,0,5">
+                    <TextBlock x:Name="ContinuePct" Foreground="#8D9AB8" FontSize="12" />
+                    <Border Grid.Column="1" BorderBrush="#2A3550" BorderThickness="1" CornerRadius="4" Padding="6,0">
+                      <TextBlock Text="PDF" Foreground="#8D9AB8" FontSize="10" />
+                    </Border>
+                  </Grid>
+                  <ProgressBar x:Name="ContinueBar" Grid.Row="4" VerticalAlignment="Bottom" Minimum="0" Maximum="100"
+                               Height="4" MinHeight="4" Foreground="#7FA6FF" Background="#232E4A" />
+                </Grid>
               </Grid>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-      </DockPanel>
+            </Button>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="ChipAll" Content="All" Height="40" MinWidth="56" CornerRadius="20" HorizontalContentAlignment="Center" />
+              <Button x:Name="ChipReading" Content="Reading" Height="40" CornerRadius="20" HorizontalContentAlignment="Center" />
+              <Button x:Name="ChipFinished" Content="Finished" Height="40" CornerRadius="20" HorizontalContentAlignment="Center" />
+              <Button x:Name="ChipUnread" Content="Unread" Height="40" CornerRadius="20" HorizontalContentAlignment="Center" />
+            </StackPanel>
+            <ItemsControl x:Name="LibList">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="3" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local:LibraryRow">
+                  <StackPanel Margin="6,0,6,14" Spacing="6">
+                    <Grid Height="140">
+                      <Border CornerRadius="8" ClipToBounds="True" Background="{Binding Tint}">
+                        <Grid>
+                          <TextBlock Text="{Binding Title}" IsVisible="{Binding NoCover}" Foreground="#E6E9F2" FontSize="12"
+                                     TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="8" VerticalAlignment="Center" />
+                          <Image Source="{Binding Cover}" Stretch="UniformToFill" />
+                        </Grid>
+                      </Border>
+                      <Button Name="OpenBtn" Tag="{Binding Id}" Background="Transparent" Padding="0"
+                              HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                      <Border IsHitTestVisible="False" Background="#0E1320" CornerRadius="9" Padding="6,2"
+                              HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6">
+                        <TextBlock Text="{Binding PctText}" Foreground="#E6E9F2" FontSize="10" />
+                      </Border>
+                      <Border IsHitTestVisible="False" Background="#0E1320" CornerRadius="9" Padding="6,2"
+                              HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6">
+                        <TextBlock Text="PDF" Foreground="#E6E9F2" FontSize="10" />
+                      </Border>
+                      <Button Name="RemoveBtn" Tag="{Binding Id}" Content="✕" Width="40" Height="40" CornerRadius="20"
+                              Background="#CC0E1320" Foreground="#E6E9F2" HorizontalAlignment="Right" VerticalAlignment="Top"
+                              Margin="2" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                    </Grid>
+                    <TextBlock Text="{Binding Title}" Foreground="#E6E9F2" FontSize="13" MaxLines="2"
+                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Subtitle}" Foreground="#8D9AB8" FontSize="11" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+        <Button x:Name="FabButton" Content="+" Width="56" Height="56" FontSize="28" CornerRadius="16"
+                Background="#2F5BD6" Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Margin="16" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+          <Button.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem x:Name="AddFilesItem" Header="Add files" />
+              <MenuItem x:Name="AddFolderItem" Header="Add folder" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </Grid>
 
       <DockPanel x:Name="BookmarksRoot" IsVisible="False">
         <Border DockPanel.Dock="Top" Background="#161C2E" Padding="14,10">

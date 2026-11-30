@@ -40,6 +40,24 @@ internal sealed class LibraryStore
     }
 
     public string PathOf(LibraryEntry e) => Path.Combine(Dir, e.Id + ".pdf");
+    public string ThumbPath(LibraryEntry e) => Path.Combine(Root, "thumbs", e.Id + ".jpg");
+
+    // First page, small, saved in the app's own folder (offline).
+    public Task<bool> MakeThumbAsync(LibraryEntry e) => Task.Run(() =>
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(Root, "thumbs"));
+            using var s = File.OpenRead(PathOf(e));
+            using var sk = Conversion.ToImage(s, page: 0, options: new RenderOptions { Dpi = 45 });
+            using var img = SkiaSharp.SKImage.FromBitmap(sk);
+            using var data = img.Encode(SkiaSharp.SKEncodedImageFormat.Jpeg, 80);
+            using var o = File.Create(ThumbPath(e));
+            data.SaveTo(o);
+            return true;
+        }
+        catch (Exception) { return false; }
+    });
 
     public async Task<AddResult> AddAsync(string title, Stream source)
     {
@@ -73,6 +91,7 @@ internal sealed class LibraryStore
     public void Remove(LibraryEntry e)
     {
         try { File.Delete(PathOf(e)); } catch (Exception) { }
+        try { File.Delete(ThumbPath(e)); } catch (Exception) { }
         Entries.Remove(e);
         Save();
     }

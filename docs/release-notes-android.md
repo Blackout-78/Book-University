@@ -1,3 +1,9 @@
+**Added in v0.7.0:** new Library screen. Cover grid (the first page of each PDF, made on your phone), a Continue Reading card, filters (All, Reading, Finished, Unread), search, and a + button for Add files or Add folder. To remove a PDF from the library, tap the x on its cover (your original file is untouched).
+
+**Updated mockup (v0.7.0 Library)**
+
+![Book University Library mockup](https://raw.githubusercontent.com/Blackout-78/book-university/main/docs/mockup-library-0.7.0.png)
+
 **Added in v0.6.5:** pinch to zoom in the reader (25 to 400%) with a percentage badge. Spread two fingers to zoom in, pinch to zoom out.
 
 **Fixed in v0.6.4:** the app crashed on open (wrong app theme). Now launches on an Android 14 emulator.

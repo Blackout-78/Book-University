@@ -6,6 +6,7 @@ internal static class VersionHistory
 
     public static readonly string[] Lines =
     {
+        "v0.7.0 (build 12): Android library redesign: covers, Continue Reading, filters, + button",
         "v0.6.5 (build 11): Android pinch zoom",
         "v0.6.4 (build 10): Fixed Android crash on open",
         "v0.6.3 (build 9): Android crash report screen",

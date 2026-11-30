@@ -13,7 +13,7 @@ using SkiaSharp;
 
 namespace BookUniversity;
 
-internal sealed record LibraryRow(string Id, string Title, string Subtitle, double Percent);
+internal sealed record LibraryRow(string Id, string Title, string Subtitle, double Percent, string PctText, Bitmap? Cover, bool NoCover, IBrush Tint);
 
 public partial class MobileView : UserControl
 {
@@ -45,7 +45,21 @@ public partial class MobileView : UserControl
     private int _pinchBase, _pinchZoom;
     private readonly ToggleButton _lock, _night;
     private readonly ProgressBar _progress;
-    private readonly ListBox _resultsList, _libList, _allBookmarksList;
+    private readonly ListBox _resultsList, _allBookmarksList;
+    private readonly ItemsControl _libList;
+    private readonly Button _continueCard, _chipAll, _chipReading, _chipFinished, _chipUnread;
+    private readonly TextBlock _continueTitle, _continueSub, _continuePct;
+    private readonly ProgressBar _continueBar;
+    private readonly Image _continueCover;
+    private string? _continueId;
+    private int _filter; // 0 All, 1 Reading, 2 Finished, 3 Unread
+    private readonly HashSet<string> _thumbTried = new();
+    private static readonly IBrush[] Tints =
+    {
+        new SolidColorBrush(Color.Parse("#1F2C52")), new SolidColorBrush(Color.Parse("#2A2146")),
+        new SolidColorBrush(Color.Parse("#17353A")), new SolidColorBrush(Color.Parse("#3A2A1C")),
+        new SolidColorBrush(Color.Parse("#1F3A24")), new SolidColorBrush(Color.Parse("#3A1F2A"))
+    };
 
     public MobileView()
     {
@@ -78,7 +92,17 @@ public partial class MobileView : UserControl
         _night = this.FindControl<ToggleButton>("NightButton")!;
         _progress = this.FindControl<ProgressBar>("ReadProgress")!;
         _resultsList = this.FindControl<ListBox>("ResultsList")!;
-        _libList = this.FindControl<ListBox>("LibList")!;
+        _libList = this.FindControl<ItemsControl>("LibList")!;
+        _continueCard = this.FindControl<Button>("ContinueCard")!;
+        _chipAll = this.FindControl<Button>("ChipAll")!;
+        _chipReading = this.FindControl<Button>("ChipReading")!;
+        _chipFinished = this.FindControl<Button>("ChipFinished")!;
+        _chipUnread = this.FindControl<Button>("ChipUnread")!;
+        _continueTitle = this.FindControl<TextBlock>("ContinueTitle")!;
+        _continueSub = this.FindControl<TextBlock>("ContinueSub")!;
+        _continuePct = this.FindControl<TextBlock>("ContinuePct")!;
+        _continueBar = this.FindControl<ProgressBar>("ContinueBar")!;
+        _continueCover = this.FindControl<Image>("ContinueCover")!;
         _allBookmarksList = this.FindControl<ListBox>("AllBookmarksList")!;
 
         this.FindControl<TextBlock>("StampText")!.Text = AppInfo.Stamp;
@@ -91,16 +115,15 @@ public partial class MobileView : UserControl
         this.FindControl<Button>("ReleasesButton")!.Click += async (_, _) => await OpenReleasesAsync();
 
         // Library
-        this.FindControl<Button>("AddFilesButton")!.Click += async (_, _) => await AddFilesAsync();
-        this.FindControl<Button>("AddFolderButton")!.Click += async (_, _) => await AddFolderAsync();
+        this.FindControl<MenuItem>("AddFilesItem")!.Click += async (_, _) => await AddFilesAsync();
+        this.FindControl<MenuItem>("AddFolderItem")!.Click += async (_, _) => await AddFolderAsync();
+        _chipAll.Click += (_, _) => SetFilter(0);
+        _chipReading.Click += (_, _) => SetFilter(1);
+        _chipFinished.Click += (_, _) => SetFilter(2);
+        _chipUnread.Click += (_, _) => SetFilter(3);
+        _continueCard.Click += async (_, _) => { if (_continueId != null) await OpenAsync(_continueId); };
         _libSearch.TextChanged += (_, _) => RefreshLibrary();
         _libList.AddHandler(Button.ClickEvent, OnRowButton);
-        _libList.SelectionChanged += async (_, _) =>
-        {
-            if (_libList.SelectedItem is not LibraryRow row) return;
-            _libList.SelectedIndex = -1;
-            await OpenAsync(row.Id);
-        };
         _allBookmarksList.SelectionChanged += async (_, _) =>
         {
             var i = _allBookmarksList.SelectedIndex;
@@ -203,32 +226,99 @@ public partial class MobileView : UserControl
     private static double Percent(LibraryEntry e) =>
         e.LastOpened == DateTime.MinValue || e.Pages <= 0 ? 0 : Math.Round((e.LastPage + 1) * 100.0 / e.Pages);
 
+    private static bool Started(LibraryEntry e) => e.LastOpened != DateTime.MinValue;
+    private static bool Finished(LibraryEntry e) => Started(e) && e.Pages > 0 && e.LastPage + 1 >= e.Pages;
+
+    private void SetFilter(int f)
+    {
+        _filter = f;
+        RefreshLibrary();
+    }
+
+    private void StyleChips()
+    {
+        var chips = new[] { _chipAll, _chipReading, _chipFinished, _chipUnread };
+        for (var i = 0; i < chips.Length; i++)
+        {
+            var on = i == _filter;
+            chips[i].Background = new SolidColorBrush(Color.Parse(on ? "#2F5BD6" : "#161C2E"));
+            chips[i].Foreground = new SolidColorBrush(Color.Parse(on ? "#FFFFFF" : "#C9D1E6"));
+        }
+    }
+
+    private Bitmap? LoadCover(LibraryEntry e)
+    {
+        try
+        {
+            var tp = _store.ThumbPath(e);
+            return File.Exists(tp) ? new Bitmap(tp) : null;
+        }
+        catch (Exception) { return null; }
+    }
+
+    private static string SubOf(LibraryEntry e) =>
+        Finished(e) ? "Finished" : Started(e) ? $"Page {e.LastPage + 1} of {e.Pages}" : "Not started";
+
     private void RefreshLibrary()
     {
+        StyleChips();
         IEnumerable<LibraryEntry> q = _store.Entries;
         var text = _libSearch.Text?.Trim();
         if (!string.IsNullOrEmpty(text))
             q = q.Where(e => e.Title.Contains(text, StringComparison.OrdinalIgnoreCase));
+        q = _filter switch
+        {
+            1 => q.Where(e => Started(e) && !Finished(e)),
+            2 => q.Where(Finished),
+            3 => q.Where(e => !Started(e)),
+            _ => q
+        };
         q = q.OrderByDescending(e => e.LastOpened).ThenByDescending(e => e.Added);
         var rows = q.Select(e =>
         {
             var pct = Percent(e);
-            var sub = e.LastOpened == DateTime.MinValue
-                ? $"Not started · 0% · {e.Pages} pages"
-                : $"Page {e.LastPage + 1} of {e.Pages} · {pct}%";
-            return new LibraryRow(e.Id, e.Title, sub, pct);
+            var cover = LoadCover(e);
+            var tint = Tints[e.Title.Sum(c => c) % Tints.Length];
+            return new LibraryRow(e.Id, e.Title, SubOf(e), pct, pct + "%", cover, cover == null, tint);
         }).ToList();
         _libList.ItemsSource = rows;
+
+        var cont = _store.Entries.Where(e => Started(e) && !Finished(e)).OrderByDescending(e => e.LastOpened).FirstOrDefault();
+        _continueCard.IsVisible = cont != null;
+        _continueId = cont?.Id;
+        if (cont != null)
+        {
+            _continueTitle.Text = cont.Title;
+            _continueSub.Text = SubOf(cont);
+            _continuePct.Text = Percent(cont) + "% complete";
+            _continueBar.Value = Percent(cont);
+            _continueCover.Source = LoadCover(cont);
+        }
+
         if (_added + _duplicates + _failed == 0)
             _libStatus.Text = _store.Entries.Count == 0
-                ? "No PDFs yet. Tap Add files or Add folder."
+                ? "No PDFs yet. Tap + to add files or a folder."
                 : $"{rows.Count} of {_store.Entries.Count} PDFs. Tap one to open it.";
+        _ = MakeThumbsAsync();
+    }
+
+    private async Task MakeThumbsAsync()
+    {
+        var any = false;
+        foreach (var e in _store.Entries.ToList())
+        {
+            if (_thumbTried.Contains(e.Id) || File.Exists(_store.ThumbPath(e))) continue;
+            _thumbTried.Add(e.Id);
+            if (await _store.MakeThumbAsync(e)) any = true;
+        }
+        if (any && _libraryRoot.IsVisible) RefreshLibrary();
     }
 
     private void OnRowButton(object? sender, RoutedEventArgs e)
     {
         if (e.Source is not Button b || b.Tag is not string id) return;
         e.Handled = true;
+        if (b.Name == "OpenBtn") { _ = OpenAsync(id); return; }
         var entry = _store.Entries.FirstOrDefault(x => x.Id == id);
         if (entry == null) return;
         _store.Remove(entry);
