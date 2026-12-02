@@ -2,6 +2,12 @@
 
 Offline, private PDF reader for Windows, Linux and Android.
 
+## v0.9.0 (build 17)
+- Added: EPUB reading. Reflowing text by chapter, text size and Serif/Sans in the Display sheet, chapter list, search, bookmarks, remembers where you stopped.
+- Added: audiobooks. M4B, MP3 and M4A files, or a whole folder as one book. -30s/+30s, speed, sleep timer, chapters, bookmarks. Keeps playing with the screen off.
+- Added: library type chips (All, PDF, EPUB, Audio) and a type label on every cover.
+- Everything from v0.8.x is unchanged. Still offline, no Google.
+
 ## v0.8.2 (build 16)
 - Fixed: app crashed on launch in v0.8.1 (slider color aliases). Slider colors are now set in code. Added a test that blocks this.
 

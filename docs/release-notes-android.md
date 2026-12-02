@@ -1,3 +1,12 @@
+**Added in v0.9.0:** EPUB books and audiobooks.
+- EPUB: reflowing text, text size and Serif/Sans (Display sheet), chapter list, search, bookmarks, position remembered. Page arrows scroll one screen, then go to the next chapter. No pictures inside EPUBs yet.
+- Audiobooks: M4B, MP3, M4A, or a folder of files as one book. -30s/+30s, speed, sleep timer, chapters, bookmarks, keeps playing with the screen off.
+- Library: type chips (All, PDF, EPUB, Audio) and a type label on each cover. Add them with the + button (files or a folder).
+
+**Mockups (v0.9.0)**
+
+![Book University EPUB and audiobook mockup](https://raw.githubusercontent.com/Blackout-78/book-university/main/docs/mockup-epub-audio-0.9.0.png)
+
 **Fixed in v0.8.2:** v0.8.1 crashed on launch. Fixed. Everything from v0.8.1 (page arrows, Settings) is included.
 
 **Added in v0.8.1:** page-turn arrows in the reader. Pick a style in Settings: Edges (default), Pill, Slider row or Corners, and a size: Small, Medium or Large. Optional: tap the left or right edge of the page, or use the volume keys (volume down = next page). New Settings page with theme, keep screen on, version history and Open GitHub Releases.
