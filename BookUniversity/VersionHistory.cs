@@ -6,7 +6,7 @@ internal static class VersionHistory
 
     public static readonly string[] Lines =
     {
-        "v0.8.0 (build 13): Reader redesign, Blackout Night and Light themes, dark covers no longer inverted",
+        "v0.8.0 (build 14): Reader redesign, Blackout Night and Light themes, dark covers no longer inverted",
         "v0.7.0 (build 12): Android library redesign: covers, Continue Reading, filters, + button",
         "v0.6.5 (build 11): Android pinch zoom",
         "v0.6.4 (build 10): Fixed Android crash on open",

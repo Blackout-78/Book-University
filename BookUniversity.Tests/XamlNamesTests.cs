@@ -1,0 +1,27 @@
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace BookUniversity.Tests;
+
+public class XamlNamesTests
+{
+    private static string Root()
+    {
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        while (d != null && !File.Exists(Path.Combine(d.FullName, "BookUniversity.Android", "MobileView.axaml"))) d = d.Parent;
+        return d?.FullName ?? throw new InvalidOperationException("repo root not found");
+    }
+
+    // Crash seen in v0.8.0: code looked up controls the XAML no longer had, so the app died at startup.
+    [Fact]
+    public void EveryFindControlName_ExistsInXaml()
+    {
+        var dir = Path.Combine(Root(), "BookUniversity.Android");
+        var code = File.ReadAllText(Path.Combine(dir, "MobileView.axaml.cs"));
+        var xaml = File.ReadAllText(Path.Combine(dir, "MobileView.axaml"));
+        var wanted = Regex.Matches(code, "FindControl<\\w+>\\(\"(\\w+)\"\\)").Select(m => m.Groups[1].Value).Distinct();
+        var have = Regex.Matches(xaml, "x:Name=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToHashSet();
+        var missing = wanted.Where(n => !have.Contains(n)).ToList();
+        Assert.True(missing.Count == 0, "Missing in XAML: " + string.Join(", ", missing));
+    }
+}

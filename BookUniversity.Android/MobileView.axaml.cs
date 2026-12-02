@@ -151,8 +151,6 @@ public partial class MobileView : UserControl
 
         // Reader
         this.FindControl<Button>("BackButton")!.Click += (_, _) => ShowTab(_libraryRoot);
-        this.FindControl<Button>("PrevButton")!.Click += async (_, _) => await GoToAsync(_page - 1);
-        this.FindControl<Button>("NextButton")!.Click += async (_, _) => await GoToAsync(_page + 1);
         this.FindControl<Button>("ZoomInButton")!.Click += async (_, _) => await SetZoomAsync(_zoom + 25);
         this.FindControl<Button>("ZoomOutButton")!.Click += async (_, _) => await SetZoomAsync(_zoom - 25);
         this.FindControl<Button>("ZoomToggle")!.Click += (_, _) => _zoomPanel.IsVisible = !_zoomPanel.IsVisible;
