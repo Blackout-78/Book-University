@@ -2,6 +2,7 @@ using Android.App;
 using Android.Content.PM;
 using Android.OS;
 using Android.Runtime;
+using Android.Views;
 using Avalonia.Android;
 
 namespace BookUniversity;
@@ -15,10 +16,19 @@ namespace BookUniversity;
                            ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.KeyboardHidden)]
 public class MainActivity : AvaloniaMainActivity<MobileApp>
 {
+    public static MainActivity? Current { get; private set; }
+
+    public void SetKeepScreenOn(bool on) => RunOnUiThread(() =>
+    {
+        if (on) Window?.AddFlags(WindowManagerFlags.KeepScreenOn);
+        else Window?.ClearFlags(WindowManagerFlags.KeepScreenOn);
+    });
+
     private string CrashFile => System.IO.Path.Combine(FilesDir!.AbsolutePath, "crash.txt");
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
+        Current = this;
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Save(e.ExceptionObject?.ToString());
         AndroidEnvironment.UnhandledExceptionRaiser += (_, e) => Save(e.Exception.ToString());
         try

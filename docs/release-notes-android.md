@@ -1,3 +1,11 @@
+**Added in v0.8.0:** new reader. Top bar with back, title, page and percent, search and a menu. Bottom bar with a page slider and Zoom lock, Zoom, Bookmark and Display buttons. The Display sheet has Night and Light themes in the Blackout look (black base, navy accents), Invert pages, Brightness and Keep screen on.
+
+**Fixed in v0.8.0:** Night mode inverted every page, so dark covers (like black with silver lettering) turned light gray. Pages now invert only when you turn on Invert pages (off by default, remembered for each book).
+
+**Updated mockup (v0.8.0 reader)**
+
+![Book University reader mockup](https://raw.githubusercontent.com/Blackout-78/book-university/main/docs/mockup-reader-0.8.0.png)
+
 **Added in v0.7.0:** new Library screen. Cover grid (the first page of each PDF, made on your phone), a Continue Reading card, filters (All, Reading, Finished, Unread), search, and a + button for Add files or Add folder. To remove a PDF from the library, tap the x on its cover (your original file is untouched).
 
 **Updated mockup (v0.7.0 Library)**

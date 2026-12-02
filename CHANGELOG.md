@@ -2,6 +2,11 @@
 
 Offline, private PDF reader for Windows, Linux and Android.
 
+## v0.8.0 (build 13)
+- Android: new reader top bar (back, title with page and percent, search, more) and bottom bar (page slider, Zoom lock, Zoom, Bookmark, Display).
+- Android: Display sheet with Night and Light themes in the Blackout look (black base, navy accents), Invert pages, Brightness, Keep screen on.
+- Fixed: Night mode inverted every page, turning dark covers light gray. Pages now invert only when Invert pages is on (off by default, remembered per book).
+
 ## v0.7.0 (build 12)
 - Android: new Library screen. Cover grid (first page of each PDF, made on the phone), Continue Reading card, filters (All, Reading, Finished, Unread), search, and a + button for Add files or Add folder.
 

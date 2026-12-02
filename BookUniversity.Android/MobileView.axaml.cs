@@ -7,6 +7,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using PDFtoImage;
 using SkiaSharp;
@@ -18,11 +19,13 @@ internal sealed record LibraryRow(string Id, string Title, string Subtitle, doub
 public partial class MobileView : UserControl
 {
     private const string ReleasesUrl = "https://github.com/Blackout-78/book-university/releases";
-    private static readonly IBrush Active = new SolidColorBrush(Color.Parse("#7FA6FF"));
-    private static readonly IBrush Idle = new SolidColorBrush(Color.Parse("#8D9AB8"));
+    private static IBrush Active = new SolidColorBrush(Color.Parse("#F2F2F2"));
+    private static IBrush Idle = new SolidColorBrush(Color.Parse("#9A9A9A"));
+    private static IBrush Brush(string hex) => new SolidColorBrush(Color.Parse(hex));
 
     private readonly LibraryStore _store = new();
     private readonly BookmarkStore _bookmarks = new();
+    private readonly ReaderSettings _settings = ReaderSettings.Default();
     private LibraryEntry? _entry;
     private byte[]? _pdf;
     private string _key = "";
@@ -37,14 +40,17 @@ public partial class MobileView : UserControl
     private readonly Control _zoomPanel, _searchPanel;
     private readonly Button _tabLibrary, _tabBookmarks, _tabSettings, _bookmarkButton;
     private readonly TextBox _zoomBox, _searchBox, _libSearch;
-    private readonly TextBlock _pageText, _percentText, _statusText, _titleText, _libStatus, _bookmarksEmpty;
+    private readonly TextBlock _pageText, _pageNum, _pageTotal, _bookmarkLabel, _statusText, _titleText, _libStatus, _bookmarksEmpty;
     private readonly Image _image;
     private readonly ScrollViewer _scroll;
     private readonly Border _pinchBadge;
     private readonly TextBlock _pinchText;
     private int _pinchBase, _pinchZoom;
-    private readonly ToggleButton _lock, _night;
-    private readonly ProgressBar _progress;
+    private readonly ToggleButton _lock, _invert, _keepOn;
+    private readonly Slider _slider, _brightness;
+    private readonly Control _displaySheet, _sheetScrim;
+    private readonly Border _dim;
+    private readonly Button _themeNight, _themeLight, _displayButton;
     private readonly ListBox _resultsList, _allBookmarksList;
     private readonly ItemsControl _libList;
     private readonly Button _continueCard, _chipAll, _chipReading, _chipFinished, _chipUnread;
@@ -79,7 +85,9 @@ public partial class MobileView : UserControl
         _searchBox = this.FindControl<TextBox>("SearchBox")!;
         _libSearch = this.FindControl<TextBox>("LibSearchBox")!;
         _pageText = this.FindControl<TextBlock>("PageText")!;
-        _percentText = this.FindControl<TextBlock>("PercentText")!;
+        _pageNum = this.FindControl<TextBlock>("PageNum")!;
+        _pageTotal = this.FindControl<TextBlock>("PageTotal")!;
+        _bookmarkLabel = this.FindControl<TextBlock>("BookmarkLabel")!;
         _statusText = this.FindControl<TextBlock>("StatusText")!;
         _titleText = this.FindControl<TextBlock>("TitleText")!;
         _libStatus = this.FindControl<TextBlock>("LibStatus")!;
@@ -89,8 +97,16 @@ public partial class MobileView : UserControl
         _pinchBadge = this.FindControl<Border>("PinchBadge")!;
         _pinchText = this.FindControl<TextBlock>("PinchText")!;
         _lock = this.FindControl<ToggleButton>("ZoomLockButton")!;
-        _night = this.FindControl<ToggleButton>("NightButton")!;
-        _progress = this.FindControl<ProgressBar>("ReadProgress")!;
+        _invert = this.FindControl<ToggleButton>("InvertSwitch")!;
+        _keepOn = this.FindControl<ToggleButton>("KeepOnSwitch")!;
+        _slider = this.FindControl<Slider>("PageSlider")!;
+        _brightness = this.FindControl<Slider>("BrightnessSlider")!;
+        _displaySheet = this.FindControl<Control>("DisplaySheet")!;
+        _sheetScrim = this.FindControl<Control>("SheetScrim")!;
+        _dim = this.FindControl<Border>("DimOverlay")!;
+        _themeNight = this.FindControl<Button>("ThemeNightButton")!;
+        _themeLight = this.FindControl<Button>("ThemeLightButton")!;
+        _displayButton = this.FindControl<Button>("DisplayButton")!;
         _resultsList = this.FindControl<ListBox>("ResultsList")!;
         _libList = this.FindControl<ItemsControl>("LibList")!;
         _continueCard = this.FindControl<Button>("ContinueCard")!;
@@ -146,7 +162,40 @@ public partial class MobileView : UserControl
         _zoomBox.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await ApplyZoomBoxAsync(); };
         _zoomBox.LostFocus += async (_, _) => await ApplyZoomBoxAsync();
         _bookmarkButton.Click += (_, _) => ToggleBookmark();
-        _night.IsCheckedChanged += async (_, _) => { if (_pdf != null) await RenderAsync(keepScroll: true); };
+        this.FindControl<MenuItem>("CloseBookItem")!.Click += (_, _) => ShowTab(_libraryRoot);
+        _displayButton.Click += (_, _) => SetSheet(!_displaySheet.IsVisible);
+        _sheetScrim.PointerPressed += (_, _) => SetSheet(false);
+        _themeNight.Click += async (_, _) => await SetThemeAsync(AppTheme.Night);
+        _themeLight.Click += async (_, _) => await SetThemeAsync(AppTheme.Light);
+        _invert.IsCheckedChanged += async (_, _) =>
+        {
+            if (_syncing) return;
+            _settings.SetInvert(_key, _invert.IsChecked == true);
+            _settings.Save();
+            _invert.Content = _invert.IsChecked == true ? "On" : "Off";
+            if (_pdf != null) await RenderAsync(keepScroll: true);
+        };
+        _brightness.ValueChanged += (_, _) =>
+        {
+            if (_syncing) return;
+            _settings.Brightness = (int)_brightness.Value;
+            _settings.Save();
+            ApplyBrightness();
+        };
+        _keepOn.IsCheckedChanged += (_, _) =>
+        {
+            if (_syncing) return;
+            _settings.KeepScreenOn = _keepOn.IsChecked == true;
+            _settings.Save();
+            _keepOn.Content = _keepOn.IsChecked == true ? "On" : "Off";
+            MainActivity.Current?.SetKeepScreenOn(_readerRoot.IsVisible && _settings.KeepScreenOn);
+        };
+        _slider.ValueChanged += (_, _) => { if (!_syncing) _pageNum.Text = ((int)_slider.Value).ToString(); };
+        _slider.AddHandler(PointerReleasedEvent, async (_, _) =>
+        {
+            if (_syncing || _pdf == null) return;
+            await GoToAsync((int)Math.Round(_slider.Value) - 1);
+        }, handledEventsToo: true);
         _scroll.SizeChanged += (_, _) => ApplyImageWidth();
         // Pinch zoom: scale the shown page live, then redraw sharp when the fingers lift.
         _scroll.GestureRecognizers.Add(new PinchGestureRecognizer());
@@ -177,6 +226,7 @@ public partial class MobileView : UserControl
             await GoToAsync(_resultPages[i]);
         };
 
+        ApplyTheme();
         ShowTab(_libraryRoot);
         UpdateLabels();
     }
@@ -188,7 +238,8 @@ public partial class MobileView : UserControl
         if (top == null) return;
         top.BackRequested += (_, args) =>
         {
-            if (_readerRoot.IsVisible) { ShowTab(_libraryRoot); args.Handled = true; }
+            if (_displaySheet.IsVisible) { SetSheet(false); args.Handled = true; }
+            else if (_readerRoot.IsVisible) { ShowTab(_libraryRoot); args.Handled = true; }
             else if (!_libraryRoot.IsVisible) { ShowTab(_libraryRoot); args.Handled = true; }
         };
         if (top.InsetsManager is { } insets)
@@ -204,6 +255,8 @@ public partial class MobileView : UserControl
     {
         foreach (var p in new[] { _libraryRoot, _bookmarksRoot, _settingsRoot, _readerRoot }) p.IsVisible = ReferenceEquals(p, page);
         _navBar.IsVisible = !ReferenceEquals(page, _readerRoot);
+        SetSheet(false);
+        MainActivity.Current?.SetKeepScreenOn(ReferenceEquals(page, _readerRoot) && _settings.KeepScreenOn);
         _tabLibrary.Foreground = ReferenceEquals(page, _libraryRoot) ? Active : Idle;
         _tabBookmarks.Foreground = ReferenceEquals(page, _bookmarksRoot) ? Active : Idle;
         _tabSettings.Foreground = ReferenceEquals(page, _settingsRoot) ? Active : Idle;
@@ -241,8 +294,9 @@ public partial class MobileView : UserControl
         for (var i = 0; i < chips.Length; i++)
         {
             var on = i == _filter;
-            chips[i].Background = new SolidColorBrush(Color.Parse(on ? "#2F5BD6" : "#161C2E"));
-            chips[i].Foreground = new SolidColorBrush(Color.Parse(on ? "#FFFFFF" : "#C9D1E6"));
+            var p = Palettes.For(_settings.Theme);
+            chips[i].Background = Brush(on ? p.Sel : p.Chip);
+            chips[i].Foreground = Brush(on ? "#FFFFFF" : p.Tx);
         }
     }
 
@@ -429,6 +483,7 @@ public partial class MobileView : UserControl
             _page = Math.Clamp(startPage ?? entry.LastPage, 0, count - 1);
             _zoom = 100;
             _key = entry.Id;
+            RefreshSheet();
             _titleText.Text = entry.Title;
             _resultPages = new List<int>();
             _resultsList.ItemsSource = new List<string>();
@@ -507,7 +562,7 @@ public partial class MobileView : UserControl
         if (_pdf == null) return;
         var bytes = _pdf;
         var page = _page;
-        var night = _night.IsChecked == true;
+        var invert = ReaderTheme.ShouldInvertPage(_settings.Theme, _settings.GetInvert(_key));
         // Sharp enough for the phone screen, capped so big zooms do not run out of memory.
         var dpi = Math.Min(300, 150 * _zoom / 100);
         try
@@ -518,7 +573,7 @@ public partial class MobileView : UserControl
                 using var sk = Conversion.ToImage(m, page: page, options: new PDFtoImage.RenderOptions { Dpi = dpi });
                 using var surface = SKSurface.Create(new SKImageInfo(sk.Width, sk.Height));
                 surface.Canvas.DrawBitmap(sk, 0, 0);
-                if (night) surface.Canvas.DrawColor(SKColors.White, SKBlendMode.Difference);
+                if (invert) surface.Canvas.DrawColor(SKColors.White, SKBlendMode.Difference);
                 using var img = surface.Snapshot();
                 using var data = img.Encode(SKEncodedImageFormat.Jpeg, 92);
                 using var jpg = new MemoryStream(data.ToArray());
@@ -539,18 +594,86 @@ public partial class MobileView : UserControl
     private void UpdateLabels()
     {
         _zoomBox.Text = _zoom.ToString();
+        _syncing = true;
         if (_pdf == null)
         {
             _pageText.Text = "No PDF open";
-            _percentText.Text = "";
-            _progress.Value = 0;
+            _pageNum.Text = "";
+            _pageTotal.Text = "";
+            _slider.IsEnabled = false;
+            _syncing = false;
             return;
         }
         var pct = Math.Round((_page + 1) * 100.0 / _pageCount);
-        _pageText.Text = $"Page {_page + 1} of {_pageCount}";
-        _percentText.Text = $"{pct}%";
-        _progress.Value = pct;
-        _bookmarkButton.Content = _bookmarks.Has(_key, _page) ? "Bookmarked" : "Bookmark";
-        _bookmarkButton.Foreground = _bookmarks.Has(_key, _page) ? Active : Idle;
+        _pageText.Text = $"Page {_page + 1} of {_pageCount} · {pct}%";
+        _pageNum.Text = (_page + 1).ToString();
+        _pageTotal.Text = _pageCount.ToString();
+        _slider.Maximum = Math.Max(2, _pageCount);
+        _slider.IsEnabled = _pageCount > 1;
+        _slider.Value = _page + 1;
+        _syncing = false;
+        var has = _bookmarks.Has(_key, _page);
+        _bookmarkLabel.Text = has ? "Saved" : "Bookmark";
+        _bookmarkLabel.Foreground = has ? Active : Idle;
+    }
+
+    // ---------- Theme and Display sheet ----------
+
+    private bool _syncing;
+
+    private void ApplyTheme()
+    {
+        var p = Palettes.For(_settings.Theme);
+        if (Application.Current is { } app)
+        {
+            var r = app.Resources;
+            r["BuBg"] = Brush(p.Bg); r["BuBar"] = Brush(p.Bar); r["BuSheet"] = Brush(p.Sheet);
+            r["BuTx"] = Brush(p.Tx); r["BuMu"] = Brush(p.Mu); r["BuLn"] = Brush(p.Ln);
+            r["BuChip"] = Brush(p.Chip); r["BuSel"] = Brush(p.Sel); r["BuFill"] = Brush(p.Fill);
+            app.RequestedThemeVariant = _settings.Theme == AppTheme.Light ? ThemeVariant.Light : ThemeVariant.Dark;
+        }
+        Active = Brush(p.Tx);
+        Idle = Brush(p.Mu);
+        _themeNight.Background = Brush(_settings.Theme == AppTheme.Night ? p.Sel : p.Chip);
+        _themeNight.Foreground = Brush(_settings.Theme == AppTheme.Night ? "#FFFFFF" : p.Tx);
+        _themeLight.Background = Brush(_settings.Theme == AppTheme.Light ? p.Sel : p.Chip);
+        _themeLight.Foreground = Brush(_settings.Theme == AppTheme.Light ? "#FFFFFF" : p.Tx);
+        StyleChips();
+        _syncing = true;
+        _brightness.Value = _settings.Brightness;
+        _keepOn.IsChecked = _settings.KeepScreenOn;
+        _keepOn.Content = _settings.KeepScreenOn ? "On" : "Off";
+        _syncing = false;
+        ApplyBrightness();
+    }
+
+    private void ApplyBrightness() => _dim.Opacity = (100 - _settings.Brightness) / 100.0 * 0.8;
+
+    private void RefreshSheet()
+    {
+        _syncing = true;
+        var on = _settings.GetInvert(_key);
+        _invert.IsChecked = on;
+        _invert.Content = on ? "On" : "Off";
+        _syncing = false;
+    }
+
+    private void SetSheet(bool open)
+    {
+        _displaySheet.IsVisible = open;
+        _sheetScrim.IsVisible = open;
+        _displayButton.Background = open ? Brush(Palettes.For(_settings.Theme).Sel) : Brushes.Transparent;
+    }
+
+    private async Task SetThemeAsync(AppTheme t)
+    {
+        if (_settings.Theme == t) return;
+        var invertBefore = ReaderTheme.ShouldInvertPage(_settings.Theme, _settings.GetInvert(_key));
+        _settings.Theme = t;
+        _settings.Save();
+        ApplyTheme();
+        UpdateLabels();
+        var invertAfter = ReaderTheme.ShouldInvertPage(t, _settings.GetInvert(_key));
+        if (_pdf != null && invertBefore != invertAfter) await RenderAsync(keepScroll: true);
     }
 }

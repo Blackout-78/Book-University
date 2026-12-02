@@ -2,7 +2,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:BookUniversity"
              x:Class="BookUniversity.MobileView"
-             Background="#0E1320">
+             Background="{DynamicResource BuBg}">
+  <UserControl.Styles>
+    <Style Selector="Path.ic">
+      <Setter Property="Stroke" Value="{DynamicResource BuTx}" />
+      <Setter Property="StrokeThickness" Value="2" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Stretch" Value="None" />
+    </Style>
+    <Style Selector="ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BuSel}" />
+      <Setter Property="TextElement.Foreground" Value="White" />
+    </Style>
+  </UserControl.Styles>
   <Grid RowDefinitions="*,Auto,Auto">
 
     <Grid Grid.Row="0">
@@ -11,26 +26,26 @@
         <ScrollViewer>
           <StackPanel Margin="16,16,16,96" Spacing="14">
             <TextBox x:Name="LibSearchBox" Height="46" CornerRadius="23" Watermark="Search your library" />
-            <TextBlock x:Name="LibStatus" Foreground="#8D9AB8" FontSize="13" TextWrapping="Wrap" />
+            <TextBlock x:Name="LibStatus" Foreground="{DynamicResource BuMu}" FontSize="13" TextWrapping="Wrap" />
             <Button x:Name="ContinueCard" IsVisible="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                    Background="#161C2E" BorderBrush="#222C44" BorderThickness="1" CornerRadius="16" Padding="12">
+                    Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuLn}" BorderThickness="1" CornerRadius="16" Padding="12">
               <Grid ColumnDefinitions="Auto,*">
                 <Border Width="72" Height="100" CornerRadius="8" ClipToBounds="True" Background="#1F2C52">
                   <Image x:Name="ContinueCover" Stretch="UniformToFill" />
                 </Border>
                 <Grid Grid.Column="1" Margin="12,0,0,0" RowDefinitions="Auto,Auto,Auto,*,Auto">
-                  <TextBlock Text="CONTINUE READING" Foreground="#8D9AB8" FontSize="11" LetterSpacing="1" />
-                  <TextBlock x:Name="ContinueTitle" Grid.Row="1" Foreground="#E6E9F2" FontSize="17" FontWeight="SemiBold"
+                  <TextBlock Text="CONTINUE READING" Foreground="{DynamicResource BuMu}" FontSize="11" LetterSpacing="1" />
+                  <TextBlock x:Name="ContinueTitle" Grid.Row="1" Foreground="{DynamicResource BuTx}" FontSize="17" FontWeight="SemiBold"
                              Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
-                  <TextBlock x:Name="ContinueSub" Grid.Row="2" Foreground="#8D9AB8" FontSize="12" Margin="0,2,0,0" />
+                  <TextBlock x:Name="ContinueSub" Grid.Row="2" Foreground="{DynamicResource BuMu}" FontSize="12" Margin="0,2,0,0" />
                   <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="0,0,0,5">
-                    <TextBlock x:Name="ContinuePct" Foreground="#8D9AB8" FontSize="12" />
-                    <Border Grid.Column="1" BorderBrush="#2A3550" BorderThickness="1" CornerRadius="4" Padding="6,0">
-                      <TextBlock Text="PDF" Foreground="#8D9AB8" FontSize="10" />
+                    <TextBlock x:Name="ContinuePct" Foreground="{DynamicResource BuMu}" FontSize="12" />
+                    <Border Grid.Column="1" BorderBrush="{DynamicResource BuLn}" BorderThickness="1" CornerRadius="4" Padding="6,0">
+                      <TextBlock Text="PDF" Foreground="{DynamicResource BuMu}" FontSize="10" />
                     </Border>
                   </Grid>
                   <ProgressBar x:Name="ContinueBar" Grid.Row="4" VerticalAlignment="Bottom" Minimum="0" Maximum="100"
-                               Height="4" MinHeight="4" Foreground="#7FA6FF" Background="#232E4A" />
+                               Height="4" MinHeight="4" Foreground="{DynamicResource BuFill}" Background="{DynamicResource BuChip}" />
                 </Grid>
               </Grid>
             </Button>
@@ -71,9 +86,9 @@
                               Background="#CC0E1320" Foreground="#E6E9F2" HorizontalAlignment="Right" VerticalAlignment="Top"
                               Margin="2" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
                     </Grid>
-                    <TextBlock Text="{Binding Title}" Foreground="#E6E9F2" FontSize="13" MaxLines="2"
+                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource BuTx}" FontSize="13" MaxLines="2"
                                TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding Subtitle}" Foreground="#8D9AB8" FontSize="11" />
+                    <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource BuMu}" FontSize="11" />
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -81,7 +96,7 @@
           </StackPanel>
         </ScrollViewer>
         <Button x:Name="FabButton" Content="+" Width="56" Height="56" FontSize="28" CornerRadius="16"
-                Background="#2F5BD6" Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Background="{DynamicResource BuSel}" Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                 Margin="16" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
           <Button.Flyout>
             <MenuFlyout Placement="TopEdgeAlignedRight">
@@ -93,21 +108,21 @@
       </Grid>
 
       <DockPanel x:Name="BookmarksRoot" IsVisible="False">
-        <Border DockPanel.Dock="Top" Background="#161C2E" Padding="14,10">
-          <TextBlock Text="Bookmarks" Foreground="#E6E9F2" FontSize="18" FontWeight="SemiBold" />
+        <Border DockPanel.Dock="Top" Background="{DynamicResource BuBar}" Padding="14,10">
+          <TextBlock Text="Bookmarks" Foreground="{DynamicResource BuTx}" FontSize="18" FontWeight="SemiBold" />
         </Border>
-        <TextBlock x:Name="BookmarksEmpty" DockPanel.Dock="Top" Margin="14,10" Foreground="#8D9AB8"
+        <TextBlock x:Name="BookmarksEmpty" DockPanel.Dock="Top" Margin="14,10" Foreground="{DynamicResource BuMu}"
                    TextWrapping="Wrap" Text="No bookmarks yet. Open a PDF and tap Bookmark." />
         <ListBox x:Name="AllBookmarksList" Margin="8,4" Background="Transparent" />
       </DockPanel>
 
       <DockPanel x:Name="SettingsRoot" IsVisible="False">
-        <Border DockPanel.Dock="Top" Background="#161C2E" Padding="14,10">
-          <TextBlock Text="Settings" Foreground="#E6E9F2" FontSize="18" FontWeight="SemiBold" />
+        <Border DockPanel.Dock="Top" Background="{DynamicResource BuBar}" Padding="14,10">
+          <TextBlock Text="Settings" Foreground="{DynamicResource BuTx}" FontSize="18" FontWeight="SemiBold" />
         </Border>
         <StackPanel Margin="14,14" Spacing="12">
-          <TextBlock x:Name="VersionText" Foreground="#E6E9F2" FontSize="15" />
-          <TextBlock Foreground="#8D9AB8" FontSize="13" TextWrapping="Wrap"
+          <TextBlock x:Name="VersionText" Foreground="{DynamicResource BuTx}" FontSize="15" />
+          <TextBlock Foreground="{DynamicResource BuMu}" FontSize="13" TextWrapping="Wrap"
                      Text="Offline and private. No accounts, no tracking, no network access. Your PDFs stay on this phone." />
           <Button x:Name="ReleasesButton" Content="Open GitHub Releases" Height="48" HorizontalAlignment="Stretch"
                   HorizontalContentAlignment="Center" />
@@ -115,52 +130,81 @@
       </DockPanel>
 
       <DockPanel x:Name="ReaderRoot" IsVisible="False">
-        <Border DockPanel.Dock="Top" Background="#161C2E" Padding="8,6">
-          <Grid ColumnDefinitions="Auto,*,Auto">
-            <Button x:Name="BackButton" Content="‹" Width="48" Height="48" FontSize="22" Background="Transparent"
-                    HorizontalContentAlignment="Center" />
-            <TextBlock x:Name="TitleText" Grid.Column="1" Foreground="#E6E9F2" FontSize="16" Margin="6,0"
-                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-            <Button x:Name="SearchToggle" Grid.Column="2" Content="Search" Height="48" Background="Transparent"
-                    Foreground="#7FA6FF" />
+        <Border DockPanel.Dock="Top" Height="64" Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuLn}" BorderThickness="0,0,0,1">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="4,0">
+            <Button x:Name="BackButton" Grid.Column="0" Width="48" Height="48" Background="Transparent" Padding="0"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.Name="Back">
+              <Button.Content><Path Classes="ic" Data="{StaticResource IconBack}" /></Button.Content>
+            </Button>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0">
+              <TextBlock x:Name="TitleText" Foreground="{DynamicResource BuTx}" FontSize="14" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="PageText" Foreground="{DynamicResource BuMu}" FontSize="11" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button x:Name="SearchToggle" Grid.Column="2" Width="48" Height="48" Background="Transparent" Padding="0"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.Name="Search in book">
+              <Button.Content><Path Classes="ic" Data="{StaticResource IconSearch}" /></Button.Content>
+            </Button>
+            <Button x:Name="MoreButton" Grid.Column="3" Width="48" Height="48" Background="Transparent" Padding="0"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.Name="More">
+              <Button.Content><Path Classes="ic" Data="{StaticResource IconMore}" /></Button.Content>
+              <Button.Flyout>
+                <MenuFlyout>
+                  <MenuItem x:Name="CloseBookItem" Header="Close book" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
           </Grid>
         </Border>
-        <Border DockPanel.Dock="Bottom" Background="#161C2E" BorderBrush="#222C44" BorderThickness="0,1,0,0">
-          <Grid ColumnDefinitions="*,*,*,*">
-            <ToggleButton x:Name="ZoomLockButton" Content="Zoom lock" Height="52" HorizontalAlignment="Stretch"
-                          HorizontalContentAlignment="Center" Background="Transparent" />
-            <Button x:Name="ZoomToggle" Grid.Column="1" Content="Zoom" Height="52" HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Center" Background="Transparent" />
-            <Button x:Name="BookmarkButton" Grid.Column="2" Content="Bookmark" Height="52"
-                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="Transparent" />
-            <ToggleButton x:Name="NightButton" Grid.Column="3" Content="Night" Height="52" IsChecked="True"
-                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="Transparent" />
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuLn}" BorderThickness="0,1,0,0">
+          <Grid ColumnDefinitions="*,*,*,*" Margin="4,0">
+            <ToggleButton x:Name="ZoomLockButton" Grid.Column="0" Height="60" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center" Background="Transparent" CornerRadius="8" Margin="2,2" Padding="0">
+              <StackPanel Spacing="3" HorizontalAlignment="Center">
+                <Path Classes="ic" Data="{StaticResource IconLock}" />
+                <TextBlock Text="Zoom lock" Foreground="{DynamicResource BuMu}" FontSize="10" HorizontalAlignment="Center" />
+              </StackPanel>
+            </ToggleButton>
+            <Button x:Name="ZoomToggle" Grid.Column="1" Height="60" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center" Background="Transparent" CornerRadius="8" Margin="2,2" Padding="0">
+              <StackPanel Spacing="3" HorizontalAlignment="Center">
+                <Path Classes="ic" Data="{StaticResource IconZoom}" />
+                <TextBlock Text="Zoom" Foreground="{DynamicResource BuMu}" FontSize="10" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="BookmarkButton" Grid.Column="2" Height="60" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center" Background="Transparent" CornerRadius="8" Margin="2,2" Padding="0">
+              <StackPanel Spacing="3" HorizontalAlignment="Center">
+                <Path Classes="ic" Data="{StaticResource IconBookmark}" />
+                <TextBlock x:Name="BookmarkLabel" Text="Bookmark" Foreground="{DynamicResource BuMu}" FontSize="10" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="DisplayButton" Grid.Column="3" Height="60" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center" Background="Transparent" CornerRadius="8" Margin="2,2" Padding="0">
+              <StackPanel Spacing="3" HorizontalAlignment="Center">
+                <Path Classes="ic" Data="{StaticResource IconDisplay}" />
+                <TextBlock Text="Display" Foreground="{DynamicResource BuMu}" FontSize="10" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Button>
           </Grid>
         </Border>
-        <Border x:Name="ZoomPanel" DockPanel.Dock="Bottom" Background="#161C2E" Padding="14,8" IsVisible="False">
+        <Border x:Name="ZoomPanel" DockPanel.Dock="Bottom" Background="{DynamicResource BuBar}" Padding="14,8" IsVisible="False">
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
             <Button x:Name="ZoomOutButton" Content="−" Width="52" Height="48" HorizontalContentAlignment="Center" />
             <TextBox x:Name="ZoomBox" Width="84" Height="48" TextAlignment="Center" MaxLength="4"
                      TextInputOptions.ContentType="Digits" />
-            <TextBlock Text="%" Foreground="#E6E9F2" VerticalAlignment="Center" />
+            <TextBlock Text="%" Foreground="{DynamicResource BuTx}" VerticalAlignment="Center" />
             <Button x:Name="ZoomInButton" Content="+" Width="52" Height="48" HorizontalContentAlignment="Center" />
           </StackPanel>
         </Border>
-        <Border DockPanel.Dock="Bottom" Background="#161C2E" Padding="14,6,14,8">
-          <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
-            <Button x:Name="PrevButton" Content="‹" Width="48" Height="40" HorizontalContentAlignment="Center"
-                    Background="Transparent" />
-            <Grid Grid.Column="1" ColumnDefinitions="*,Auto" VerticalAlignment="Center" Margin="8,0">
-              <TextBlock x:Name="PageText" Foreground="#8D9AB8" FontSize="12" />
-              <TextBlock x:Name="PercentText" Grid.Column="1" Foreground="#8D9AB8" FontSize="12" />
-            </Grid>
-            <Button x:Name="NextButton" Grid.Column="2" Content="›" Width="48" Height="40"
-                    HorizontalContentAlignment="Center" Background="Transparent" />
-            <ProgressBar x:Name="ReadProgress" Grid.Row="1" Grid.ColumnSpan="3" Minimum="0" Maximum="100"
-                         Height="6" MinHeight="6" Foreground="#7FA6FF" Background="#232E4A" />
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuLn}" BorderThickness="0,1,0,0" Padding="14,4">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <TextBlock x:Name="PageNum" Foreground="{DynamicResource BuMu}" FontSize="12" VerticalAlignment="Center" MinWidth="24" />
+            <Slider x:Name="PageSlider" Grid.Column="1" Minimum="1" Maximum="2" Margin="8,0" Foreground="{DynamicResource BuFill}"
+                    AutomationProperties.Name="Page" />
+            <TextBlock x:Name="PageTotal" Grid.Column="2" Foreground="{DynamicResource BuMu}" FontSize="12" VerticalAlignment="Center" />
           </Grid>
         </Border>
-        <Border x:Name="SearchPanel" DockPanel.Dock="Top" Background="#161C2E" Padding="14,6,14,8" IsVisible="False">
+        <Border x:Name="SearchPanel" DockPanel.Dock="Top" Background="{DynamicResource BuBar}" Padding="14,6,14,8" IsVisible="False">
           <StackPanel Spacing="6">
             <Grid ColumnDefinitions="*,Auto">
               <TextBox x:Name="SearchBox" Height="44" Watermark="Search in book" />
@@ -170,23 +214,49 @@
             <ListBox x:Name="ResultsList" MaxHeight="220" Background="Transparent" />
           </StackPanel>
         </Border>
-        <Grid>
-        <ScrollViewer x:Name="PageScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-          <Grid>
-            <Image x:Name="PageImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Top" />
-            <TextBlock x:Name="StatusText" Foreground="#8D9AB8" HorizontalAlignment="Center"
-                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="24" />
+        <Grid Background="{DynamicResource BuBg}">
+          <ScrollViewer x:Name="PageScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <Grid>
+              <Image x:Name="PageImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Top" />
+              <TextBlock x:Name="StatusText" Foreground="{DynamicResource BuMu}" HorizontalAlignment="Center"
+                         VerticalAlignment="Center" TextWrapping="Wrap" Margin="24" />
+            </Grid>
+          </ScrollViewer>
+          <Border x:Name="PinchBadge" IsVisible="False" Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuSel}" BorderThickness="1" CornerRadius="8" Padding="14,4" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" IsHitTestVisible="False">
+            <TextBlock x:Name="PinchText" Foreground="{DynamicResource BuTx}" FontSize="14" />
+          </Border>
+          <Border x:Name="SheetScrim" Background="#01000000" IsVisible="False" />
+          <Border x:Name="DisplaySheet" IsVisible="False" VerticalAlignment="Bottom" Background="{DynamicResource BuSheet}"
+                  BorderBrush="{DynamicResource BuLn}" BorderThickness="0,1,0,0" CornerRadius="16,16,0,0" Padding="16,14,16,18">
+            <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Theme" Foreground="{DynamicResource BuTx}" FontSize="14" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+              <Button x:Name="ThemeNightButton" Content="Night" Height="40" MinWidth="72" CornerRadius="8" HorizontalContentAlignment="Center" />
+              <Button x:Name="ThemeLightButton" Content="Light" Height="40" MinWidth="72" CornerRadius="8" HorizontalContentAlignment="Center" />
+            </StackPanel>
           </Grid>
-        </ScrollViewer>
-        <Border x:Name="PinchBadge" IsVisible="False" Background="#161C2E" BorderBrush="#7FA6FF" BorderThickness="1" CornerRadius="14" Padding="14,4" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" IsHitTestVisible="False">
-          <TextBlock x:Name="PinchText" Foreground="#7FA6FF" FontSize="14" />
-        </Border>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Invert pages" Foreground="{DynamicResource BuTx}" FontSize="14" VerticalAlignment="Center" />
+            <ToggleButton x:Name="InvertSwitch" Grid.Column="1" Content="Off" Width="72" Height="40" CornerRadius="8" HorizontalContentAlignment="Center" />
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Brightness" Foreground="{DynamicResource BuTx}" FontSize="14" VerticalAlignment="Center" />
+            <Slider x:Name="BrightnessSlider" Grid.Column="1" Width="160" Minimum="20" Maximum="100" Value="100" Foreground="{DynamicResource BuFill}" AutomationProperties.Name="Brightness" />
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Keep screen on" Foreground="{DynamicResource BuTx}" FontSize="14" VerticalAlignment="Center" />
+            <ToggleButton x:Name="KeepOnSwitch" Grid.Column="1" Content="Off" Width="72" Height="40" CornerRadius="8" HorizontalContentAlignment="Center" />
+          </Grid>
+            </StackPanel>
+          </Border>
         </Grid>
       </DockPanel>
 
+
     </Grid>
 
-    <Border x:Name="NavBar" Grid.Row="1" Background="#161C2E" BorderBrush="#222C44" BorderThickness="0,1,0,0">
+    <Border x:Name="NavBar" Grid.Row="1" Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuLn}" BorderThickness="0,1,0,0">
       <Grid ColumnDefinitions="*,*,*">
         <Button x:Name="TabLibrary" Content="Library" Height="52" HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center" Background="Transparent" />
@@ -197,8 +267,9 @@
       </Grid>
     </Border>
 
-    <Border Grid.Row="2" Background="#161C2E" Padding="10,2,10,4">
-      <TextBlock x:Name="StampText" Foreground="#5D6A88" FontSize="10" HorizontalAlignment="Left" />
+    <Border Grid.Row="2" Background="{DynamicResource BuBar}" Padding="10,2,10,4">
+      <TextBlock x:Name="StampText" Foreground="{DynamicResource BuMu}" FontSize="10" HorizontalAlignment="Left" />
     </Border>
+    <Border x:Name="DimOverlay" Grid.RowSpan="3" Background="Black" Opacity="0" IsHitTestVisible="False" />
   </Grid>
 </UserControl>

@@ -8,8 +8,8 @@
     <RootNamespace>BookUniversity</RootNamespace>
     <AssemblyName>BookUniversity.Android</AssemblyName>
     <ApplicationId>com.blackout78.bookuniversity</ApplicationId>
-    <ApplicationVersion>6</ApplicationVersion>
-    <ApplicationDisplayVersion>0.6.0</ApplicationDisplayVersion>
+    <ApplicationVersion>8</ApplicationVersion>
+    <ApplicationDisplayVersion>0.8.0</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <AndroidLinkMode>None</AndroidLinkMode>
@@ -30,5 +30,8 @@
     <Compile Include="..\BookUniversity\LibraryStore.cs" Link="Shared\LibraryStore.cs" />
     <Compile Include="..\BookUniversity\BookmarkStore.cs" Link="Shared\BookmarkStore.cs" />
     <Compile Include="..\BookUniversity\PdfSearch.cs" Link="Shared\PdfSearch.cs" />
+    <Compile Include="..\BookUniversity\ReaderTheme.cs" Link="Shared\ReaderTheme.cs" />
+    <Compile Include="..\BookUniversity\ReaderSettings.cs" Link="Shared\ReaderSettings.cs" />
+    <Compile Include="..\BookUniversity\Palette.cs" Link="Shared\Palette.cs" />
   </ItemGroup>
 </Project>
