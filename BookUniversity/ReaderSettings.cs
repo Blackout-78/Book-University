@@ -12,6 +12,10 @@ internal sealed class ReaderSettings
         public AppTheme Theme { get; set; } = AppTheme.Night;
         public int Brightness { get; set; } = 100;
         public bool KeepScreenOn { get; set; }
+        public PageArrows Arrows { get; set; } = PageArrows.Edges;
+        public ArrowSize Size { get; set; } = ArrowSize.Medium;
+        public bool TapEdges { get; set; }
+        public bool VolumeKeys { get; set; }
         public Dictionary<string, bool> Invert { get; set; } = new();
     }
 
@@ -32,6 +36,8 @@ internal sealed class ReaderSettings
         }
         _d.Invert ??= new();
         _d.Brightness = Math.Clamp(_d.Brightness, 20, 100);
+        if (!Enum.IsDefined(_d.Arrows)) _d.Arrows = PageArrows.Edges;
+        if (!Enum.IsDefined(_d.Size)) _d.Size = ArrowSize.Medium;
     }
 
     public static ReaderSettings Default() => new(Path.Combine(
@@ -40,6 +46,10 @@ internal sealed class ReaderSettings
     public AppTheme Theme { get => _d.Theme; set => _d.Theme = value; }
     public int Brightness { get => _d.Brightness; set => _d.Brightness = Math.Clamp(value, 20, 100); }
     public bool KeepScreenOn { get => _d.KeepScreenOn; set => _d.KeepScreenOn = value; }
+    public PageArrows Arrows { get => _d.Arrows; set => _d.Arrows = value; }
+    public ArrowSize Size { get => _d.Size; set => _d.Size = value; }
+    public bool TapEdges { get => _d.TapEdges; set => _d.TapEdges = value; }
+    public bool VolumeKeys { get => _d.VolumeKeys; set => _d.VolumeKeys = value; }
 
     public bool GetInvert(string bookId) => _d.Invert.TryGetValue(bookId, out var v) && v;
     public void SetInvert(string bookId, bool value) => _d.Invert[bookId] = value;

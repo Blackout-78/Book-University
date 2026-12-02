@@ -1,3 +1,11 @@
+**Added in v0.8.1:** page-turn arrows in the reader. Pick a style in Settings: Edges (default), Pill, Slider row or Corners, and a size: Small, Medium or Large. Optional: tap the left or right edge of the page, or use the volume keys (volume down = next page). New Settings page with theme, keep screen on, version history and Open GitHub Releases.
+
+**Fixed in v0.8.1:** the page slider handle now uses the Blackout colors.
+
+**Updated mockups (v0.8.1 arrows and Settings)**
+
+![Book University arrows and Settings mockup](https://raw.githubusercontent.com/Blackout-78/book-university/main/docs/mockup-arrows-0.8.1.png)
+
 **Added in v0.8.0:** new reader. Top bar with back, title, page and percent, search and a menu. Bottom bar with a page slider and Zoom lock, Zoom, Bookmark and Display buttons. The Display sheet has Night and Light themes in the Blackout look (black base, navy accents), Invert pages, Brightness and Keep screen on.
 
 **Fixed in v0.8.0:** Night mode inverted every page, so dark covers (like black with silver lettering) turned light gray. Pages now invert only when you turn on Invert pages (off by default, remembered for each book).

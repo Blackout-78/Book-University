@@ -15,5 +15,6 @@
     <Compile Include="..\BookUniversity\ReaderTheme.cs" Link="Shared\ReaderTheme.cs" />
     <Compile Include="..\BookUniversity\ReaderSettings.cs" Link="Shared\ReaderSettings.cs" />
     <Compile Include="..\BookUniversity\Palette.cs" Link="Shared\Palette.cs" />
+    <Compile Include="..\BookUniversity\PageNav.cs" Link="Shared\PageNav.cs" />
   </ItemGroup>
 </Project>

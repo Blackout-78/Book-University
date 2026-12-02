@@ -3,6 +3,17 @@
              xmlns:local="using:BookUniversity"
              x:Class="BookUniversity.MobileView"
              Background="{DynamicResource BuBg}">
+  <UserControl.Resources>
+    <DynamicResource x:Key="SliderThumbBackground" ResourceKey="BuTx" />
+    <DynamicResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="BuTx" />
+    <DynamicResource x:Key="SliderThumbBackgroundPressed" ResourceKey="BuTx" />
+    <DynamicResource x:Key="SliderTrackValueFill" ResourceKey="BuFill" />
+    <DynamicResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="BuFill" />
+    <DynamicResource x:Key="SliderTrackValueFillPressed" ResourceKey="BuFill" />
+    <DynamicResource x:Key="SliderTrackFill" ResourceKey="BuChip" />
+    <DynamicResource x:Key="SliderTrackFillPointerOver" ResourceKey="BuChip" />
+    <DynamicResource x:Key="SliderTrackFillPressed" ResourceKey="BuChip" />
+  </UserControl.Resources>
   <UserControl.Styles>
     <Style Selector="Path.ic">
       <Setter Property="Stroke" Value="{DynamicResource BuTx}" />
@@ -117,16 +128,56 @@
       </DockPanel>
 
       <DockPanel x:Name="SettingsRoot" IsVisible="False">
-        <Border DockPanel.Dock="Top" Background="{DynamicResource BuBar}" Padding="14,10">
-          <TextBlock Text="Settings" Foreground="{DynamicResource BuTx}" FontSize="18" FontWeight="SemiBold" />
+        <Border DockPanel.Dock="Top" Height="56" Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuLn}" BorderThickness="0,0,0,1">
+          <TextBlock Text="Settings" Foreground="{DynamicResource BuTx}" FontSize="18" FontWeight="Medium" VerticalAlignment="Center" Margin="16,0" />
         </Border>
-        <StackPanel Margin="14,14" Spacing="12">
+        <ScrollViewer>
+          <StackPanel Margin="16,8,16,24" Spacing="10">
+          <TextBlock Text="PAGE TURNING" Foreground="{DynamicResource BuMu}" FontSize="11" LetterSpacing="1" Margin="0,8,0,0" />
+          <TextBlock Text="Arrows" Foreground="{DynamicResource BuTx}" FontSize="14" />
+          <WrapPanel>
+            <Button x:Name="SetArrow0" Content="Off" Height="44" MinWidth="64" Margin="0,0,6,6" CornerRadius="8" HorizontalContentAlignment="Center" />
+            <Button x:Name="SetArrow1" Content="Edges" Height="44" MinWidth="64" Margin="0,0,6,6" CornerRadius="8" HorizontalContentAlignment="Center" />
+            <Button x:Name="SetArrow2" Content="Pill" Height="44" MinWidth="64" Margin="0,0,6,6" CornerRadius="8" HorizontalContentAlignment="Center" />
+            <Button x:Name="SetArrow3" Content="Slider row" Height="44" MinWidth="64" Margin="0,0,6,6" CornerRadius="8" HorizontalContentAlignment="Center" />
+            <Button x:Name="SetArrow4" Content="Corners" Height="44" MinWidth="64" Margin="0,0,6,6" CornerRadius="8" HorizontalContentAlignment="Center" />
+          </WrapPanel>
+          <TextBlock Text="Arrow size" Foreground="{DynamicResource BuTx}" FontSize="14" />
+          <WrapPanel>
+            <Button x:Name="SizeBtn0" Content="Small" Height="44" MinWidth="64" Margin="0,0,6,6" CornerRadius="8" HorizontalContentAlignment="Center" />
+            <Button x:Name="SizeBtn1" Content="Medium" Height="44" MinWidth="64" Margin="0,0,6,6" CornerRadius="8" HorizontalContentAlignment="Center" />
+            <Button x:Name="SizeBtn2" Content="Large" Height="44" MinWidth="64" Margin="0,0,6,6" CornerRadius="8" HorizontalContentAlignment="Center" />
+          </WrapPanel>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Tap screen edges to turn" Foreground="{DynamicResource BuTx}" FontSize="14" VerticalAlignment="Center" />
+            <ToggleButton x:Name="TapEdgesSwitch" Grid.Column="1" Content="Off" Width="72" Height="44" CornerRadius="8" HorizontalContentAlignment="Center" />
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Volume keys turn pages" Foreground="{DynamicResource BuTx}" FontSize="14" VerticalAlignment="Center" />
+            <ToggleButton x:Name="VolumeKeysSwitch" Grid.Column="1" Content="Off" Width="72" Height="44" CornerRadius="8" HorizontalContentAlignment="Center" />
+          </Grid>
+          <TextBlock Text="LOOK" Foreground="{DynamicResource BuMu}" FontSize="11" LetterSpacing="1" Margin="0,8,0,0" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Theme" Foreground="{DynamicResource BuTx}" FontSize="14" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <Button x:Name="SetNight" Content="Night" Height="44" MinWidth="72" CornerRadius="8" HorizontalContentAlignment="Center" />
+              <Button x:Name="SetLight" Content="Light" Height="44" MinWidth="72" CornerRadius="8" HorizontalContentAlignment="Center" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Keep screen on" Foreground="{DynamicResource BuTx}" FontSize="14" VerticalAlignment="Center" />
+            <ToggleButton x:Name="SetKeepOn" Grid.Column="1" Content="Off" Width="72" Height="44" CornerRadius="8" HorizontalContentAlignment="Center" />
+          </Grid>
+          <TextBlock Text="ABOUT" Foreground="{DynamicResource BuMu}" FontSize="11" LetterSpacing="1" Margin="0,8,0,0" />
           <TextBlock x:Name="VersionText" Foreground="{DynamicResource BuTx}" FontSize="15" />
           <TextBlock Foreground="{DynamicResource BuMu}" FontSize="13" TextWrapping="Wrap"
                      Text="Offline and private. No accounts, no tracking, no network access. Your PDFs stay on this phone." />
           <Button x:Name="ReleasesButton" Content="Open GitHub Releases" Height="48" HorizontalAlignment="Stretch"
-                  HorizontalContentAlignment="Center" />
-        </StackPanel>
+                  HorizontalContentAlignment="Center" Background="{DynamicResource BuSel}" Foreground="White" CornerRadius="8" />
+          <Button x:Name="HistoryToggle" Content="Version history" Height="48" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" CornerRadius="8" />
+          <TextBlock x:Name="HistoryText" IsVisible="False" Foreground="{DynamicResource BuMu}" FontSize="12" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
       </DockPanel>
 
       <DockPanel x:Name="ReaderRoot" IsVisible="False">
@@ -197,11 +248,17 @@
           </StackPanel>
         </Border>
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuLn}" BorderThickness="0,1,0,0" Padding="14,4">
-          <Grid ColumnDefinitions="Auto,*,Auto">
-            <TextBlock x:Name="PageNum" Foreground="{DynamicResource BuMu}" FontSize="12" VerticalAlignment="Center" MinWidth="24" />
-            <Slider x:Name="PageSlider" Grid.Column="1" Minimum="1" Maximum="2" Margin="8,0" Foreground="{DynamicResource BuFill}"
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+            <Button x:Name="SliderPrev" Content="‹" IsVisible="False" Width="48" Height="48" Padding="0" Background="Transparent"
+                    Foreground="{DynamicResource BuTx}" FontSize="30" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    AutomationProperties.Name="Previous page" />
+            <TextBlock x:Name="PageNum" Grid.Column="1" Foreground="{DynamicResource BuMu}" FontSize="12" VerticalAlignment="Center" MinWidth="24" />
+            <Slider x:Name="PageSlider" Grid.Column="2" Minimum="1" Maximum="2" Margin="8,0" Foreground="{DynamicResource BuFill}"
                     AutomationProperties.Name="Page" />
-            <TextBlock x:Name="PageTotal" Grid.Column="2" Foreground="{DynamicResource BuMu}" FontSize="12" VerticalAlignment="Center" />
+            <TextBlock x:Name="PageTotal" Grid.Column="3" Foreground="{DynamicResource BuMu}" FontSize="12" VerticalAlignment="Center" />
+            <Button x:Name="SliderNext" Grid.Column="4" Content="›" IsVisible="False" Width="48" Height="48" Padding="0" Background="Transparent"
+                    Foreground="{DynamicResource BuTx}" FontSize="30" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    AutomationProperties.Name="Next page" />
           </Grid>
         </Border>
         <Border x:Name="SearchPanel" DockPanel.Dock="Top" Background="{DynamicResource BuBar}" Padding="14,6,14,8" IsVisible="False">
@@ -224,6 +281,22 @@
           </ScrollViewer>
           <Border x:Name="PinchBadge" IsVisible="False" Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuSel}" BorderThickness="1" CornerRadius="8" Padding="14,4" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" IsHitTestVisible="False">
             <TextBlock x:Name="PinchText" Foreground="{DynamicResource BuTx}" FontSize="14" />
+          </Border>
+          <Button x:Name="PrevArrow" Content="‹" Width="56" Height="112" Padding="0" Background="{DynamicResource BuBar}" Opacity="0.9"
+                  BorderBrush="{DynamicResource BuSel}" BorderThickness="1" Foreground="{DynamicResource BuTx}" FontSize="32"
+                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.Name="Previous page" />
+          <Button x:Name="NextArrow" Content="›" Width="56" Height="112" Padding="0" Background="{DynamicResource BuBar}" Opacity="0.9"
+                  BorderBrush="{DynamicResource BuSel}" BorderThickness="1" Foreground="{DynamicResource BuTx}" FontSize="32"
+                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.Name="Next page" />
+          <Border x:Name="PillPanel" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16"
+                  Background="{DynamicResource BuBar}" Opacity="0.95" BorderBrush="{DynamicResource BuSel}" BorderThickness="1" CornerRadius="28" Padding="6,0">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button x:Name="PillPrev" Content="‹" Width="56" Height="56" Padding="0" Background="Transparent" Foreground="{DynamicResource BuTx}"
+                      FontSize="30" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.Name="Previous page" />
+              <TextBlock x:Name="PillText" Foreground="{DynamicResource BuTx}" FontSize="14" VerticalAlignment="Center" MinWidth="64" TextAlignment="Center" />
+              <Button x:Name="PillNext" Content="›" Width="56" Height="56" Padding="0" Background="Transparent" Foreground="{DynamicResource BuTx}"
+                      FontSize="30" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.Name="Next page" />
+            </StackPanel>
           </Border>
           <Border x:Name="SheetScrim" Background="#01000000" IsVisible="False" />
           <Border x:Name="DisplaySheet" IsVisible="False" VerticalAlignment="Bottom" Background="{DynamicResource BuSheet}"

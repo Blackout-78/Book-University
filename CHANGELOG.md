@@ -2,6 +2,11 @@
 
 Offline, private PDF reader for Windows, Linux and Android.
 
+## v0.8.1 (build 15)
+- Android: page-turn arrows in the reader. Four styles (Edges, Pill, Slider row, Corners) and three sizes, chosen in Settings. Optional tap on screen edges and volume keys to turn pages.
+- Android: new Settings page (page turning, theme, keep screen on, version history, Open GitHub Releases).
+- Fixed: page slider handle now matches the Blackout colors.
+
 ## v0.8.0 (build 14)
 - Android: new reader top bar (back, title with page and percent, search, more) and bottom bar (page slider, Zoom lock, Zoom, Bookmark, Display).
 - Android: Display sheet with Night and Light themes in the Blackout look (black base, navy accents), Invert pages, Brightness, Keep screen on.

@@ -51,4 +51,49 @@ public class ReaderSettingsTests
         s.Brightness = 500;
         Assert.Equal(100, s.Brightness);
     }
+
+    [Fact]
+    public void ArrowDefaults_AreEdgesMediumOff()
+    {
+        var s = new ReaderSettings(Temp());
+        Assert.Equal(PageArrows.Edges, s.Arrows);
+        Assert.Equal(ArrowSize.Medium, s.Size);
+        Assert.False(s.TapEdges);
+        Assert.False(s.VolumeKeys);
+    }
+
+    [Fact]
+    public void ArrowSettings_RoundTrip()
+    {
+        var p = Temp();
+        new ReaderSettings(p) { Arrows = PageArrows.Corners, Size = ArrowSize.Large, TapEdges = true, VolumeKeys = true }.Save();
+        var r = new ReaderSettings(p);
+        Assert.Equal(PageArrows.Corners, r.Arrows);
+        Assert.Equal(ArrowSize.Large, r.Size);
+        Assert.True(r.TapEdges);
+        Assert.True(r.VolumeKeys);
+    }
+
+    [Fact]
+    public void OldFileWithoutArrowFields_UsesDefaults()
+    {
+        var p = Temp();
+        Directory.CreateDirectory(Path.GetDirectoryName(p)!);
+        File.WriteAllText(p, "{\"Theme\":1,\"Brightness\":50}");
+        var s = new ReaderSettings(p);
+        Assert.Equal(AppTheme.Light, s.Theme);
+        Assert.Equal(PageArrows.Edges, s.Arrows);
+        Assert.Equal(ArrowSize.Medium, s.Size);
+    }
+
+    [Fact]
+    public void UnknownArrowValue_FallsBackToDefault()
+    {
+        var p = Temp();
+        Directory.CreateDirectory(Path.GetDirectoryName(p)!);
+        File.WriteAllText(p, "{\"Arrows\":99,\"Size\":-3}");
+        var s = new ReaderSettings(p);
+        Assert.Equal(PageArrows.Edges, s.Arrows);
+        Assert.Equal(ArrowSize.Medium, s.Size);
+    }
 }

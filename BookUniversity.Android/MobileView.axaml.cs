@@ -51,6 +51,11 @@ public partial class MobileView : UserControl
     private readonly Control _displaySheet, _sheetScrim;
     private readonly Border _dim;
     private readonly Button _themeNight, _themeLight, _displayButton;
+    private readonly Button _prevArrow, _nextArrow, _pillPrev, _pillNext, _sliderPrev, _sliderNext, _setNight, _setLight, _historyToggle;
+    private readonly Button[] _arrowBtns = new Button[5], _sizeBtns = new Button[3];
+    private readonly ToggleButton _tapEdges, _volKeys, _setKeepOn;
+    private readonly Control _pill;
+    private readonly TextBlock _pillText, _historyText;
     private readonly ListBox _resultsList, _allBookmarksList;
     private readonly ItemsControl _libList;
     private readonly Button _continueCard, _chipAll, _chipReading, _chipFinished, _chipUnread;
@@ -107,6 +112,23 @@ public partial class MobileView : UserControl
         _themeNight = this.FindControl<Button>("ThemeNightButton")!;
         _themeLight = this.FindControl<Button>("ThemeLightButton")!;
         _displayButton = this.FindControl<Button>("DisplayButton")!;
+        _prevArrow = this.FindControl<Button>("PrevArrow")!;
+        _nextArrow = this.FindControl<Button>("NextArrow")!;
+        _pillPrev = this.FindControl<Button>("PillPrev")!;
+        _pillNext = this.FindControl<Button>("PillNext")!;
+        _sliderPrev = this.FindControl<Button>("SliderPrev")!;
+        _sliderNext = this.FindControl<Button>("SliderNext")!;
+        _pill = this.FindControl<Control>("PillPanel")!;
+        _pillText = this.FindControl<TextBlock>("PillText")!;
+        _setNight = this.FindControl<Button>("SetNight")!;
+        _setLight = this.FindControl<Button>("SetLight")!;
+        _historyToggle = this.FindControl<Button>("HistoryToggle")!;
+        _historyText = this.FindControl<TextBlock>("HistoryText")!;
+        _tapEdges = this.FindControl<ToggleButton>("TapEdgesSwitch")!;
+        _volKeys = this.FindControl<ToggleButton>("VolumeKeysSwitch")!;
+        _setKeepOn = this.FindControl<ToggleButton>("SetKeepOn")!;
+        for (var i = 0; i < _arrowBtns.Length; i++) _arrowBtns[i] = this.FindControl<Button>("SetArrow" + i)!;
+        for (var i = 0; i < _sizeBtns.Length; i++) _sizeBtns[i] = this.FindControl<Button>("SizeBtn" + i)!;
         _resultsList = this.FindControl<ListBox>("ResultsList")!;
         _libList = this.FindControl<ItemsControl>("LibList")!;
         _continueCard = this.FindControl<Button>("ContinueCard")!;
@@ -162,6 +184,29 @@ public partial class MobileView : UserControl
         _bookmarkButton.Click += (_, _) => ToggleBookmark();
         this.FindControl<MenuItem>("CloseBookItem")!.Click += (_, _) => ShowTab(_libraryRoot);
         _displayButton.Click += (_, _) => SetSheet(!_displaySheet.IsVisible);
+        foreach (var b in new[] { _prevArrow, _pillPrev, _sliderPrev }) b.Click += async (_, _) => await GoToAsync(PageNav.Target(_page, -1, _pageCount));
+        foreach (var b in new[] { _nextArrow, _pillNext, _sliderNext }) b.Click += async (_, _) => await GoToAsync(PageNav.Target(_page, 1, _pageCount));
+        for (var i = 0; i < _arrowBtns.Length; i++) { var v = (PageArrows)i; _arrowBtns[i].Click += (_, _) => { _settings.Arrows = v; _settings.Save(); ApplyArrows(); RefreshSettingsUi(); }; }
+        for (var i = 0; i < _sizeBtns.Length; i++) { var v = (ArrowSize)i; _sizeBtns[i].Click += (_, _) => { _settings.Size = v; _settings.Save(); ApplyArrows(); RefreshSettingsUi(); }; }
+        _tapEdges.IsCheckedChanged += (_, _) => { if (_syncing) return; _settings.TapEdges = _tapEdges.IsChecked == true; _settings.Save(); RefreshSettingsUi(); };
+        _volKeys.IsCheckedChanged += (_, _) => { if (_syncing) return; _settings.VolumeKeys = _volKeys.IsChecked == true; _settings.Save(); RefreshSettingsUi(); };
+        _setKeepOn.IsCheckedChanged += (_, _) => SetKeepOnValue(_setKeepOn.IsChecked == true);
+        _setNight.Click += async (_, _) => await SetThemeAsync(AppTheme.Night);
+        _setLight.Click += async (_, _) => await SetThemeAsync(AppTheme.Light);
+        _historyToggle.Click += (_, _) => { _historyText.IsVisible = !_historyText.IsVisible; };
+        _historyText.Text = string.Join("\n", VersionHistory.Lines);
+        _scroll.Tapped += async (_, e) =>
+        {
+            if (!_settings.TapEdges || _pdf == null) return;
+            var z = PageNav.EdgeZone(e.GetPosition(_scroll).X, _scroll.Bounds.Width);
+            if (z != 0) await GoToAsync(PageNav.Target(_page, z, _pageCount));
+        };
+        MainActivity.VolumeKey = (next, turn) =>
+        {
+            if (!_readerRoot.IsVisible || !_settings.VolumeKeys) return false;
+            if (turn) _ = GoToAsync(PageNav.Target(_page, next ? 1 : -1, _pageCount));
+            return true;
+        };
         _sheetScrim.PointerPressed += (_, _) => SetSheet(false);
         _themeNight.Click += async (_, _) => await SetThemeAsync(AppTheme.Night);
         _themeLight.Click += async (_, _) => await SetThemeAsync(AppTheme.Light);
@@ -180,14 +225,7 @@ public partial class MobileView : UserControl
             _settings.Save();
             ApplyBrightness();
         };
-        _keepOn.IsCheckedChanged += (_, _) =>
-        {
-            if (_syncing) return;
-            _settings.KeepScreenOn = _keepOn.IsChecked == true;
-            _settings.Save();
-            _keepOn.Content = _keepOn.IsChecked == true ? "On" : "Off";
-            MainActivity.Current?.SetKeepScreenOn(_readerRoot.IsVisible && _settings.KeepScreenOn);
-        };
+        _keepOn.IsCheckedChanged += (_, _) => SetKeepOnValue(_keepOn.IsChecked == true);
         _slider.ValueChanged += (_, _) => { if (!_syncing) _pageNum.Text = ((int)_slider.Value).ToString(); };
         _slider.AddHandler(PointerReleasedEvent, async (_, _) =>
         {
@@ -225,6 +263,7 @@ public partial class MobileView : UserControl
         };
 
         ApplyTheme();
+        ApplyArrows();
         ShowTab(_libraryRoot);
         UpdateLabels();
     }
@@ -610,6 +649,11 @@ public partial class MobileView : UserControl
         _slider.IsEnabled = _pageCount > 1;
         _slider.Value = _page + 1;
         _syncing = false;
+        _pillText.Text = $"{_page + 1} / {_pageCount}";
+        var hasPrev = _page > 0;
+        var hasNext = _page < _pageCount - 1;
+        foreach (var b in new[] { _prevArrow, _pillPrev, _sliderPrev }) b.IsEnabled = hasPrev;
+        foreach (var b in new[] { _nextArrow, _pillNext, _sliderNext }) b.IsEnabled = hasNext;
         var has = _bookmarks.Has(_key, _page);
         _bookmarkLabel.Text = has ? "Saved" : "Bookmark";
         _bookmarkLabel.Foreground = has ? Active : Idle;
@@ -639,10 +683,67 @@ public partial class MobileView : UserControl
         StyleChips();
         _syncing = true;
         _brightness.Value = _settings.Brightness;
-        _keepOn.IsChecked = _settings.KeepScreenOn;
-        _keepOn.Content = _settings.KeepScreenOn ? "On" : "Off";
         _syncing = false;
+        RefreshSettingsUi();
         ApplyBrightness();
+    }
+
+    private void SetKeepOnValue(bool on)
+    {
+        if (_syncing) return;
+        _settings.KeepScreenOn = on;
+        _settings.Save();
+        RefreshSettingsUi();
+        MainActivity.Current?.SetKeepScreenOn(_readerRoot.IsVisible && on);
+    }
+
+    private void RefreshSettingsUi()
+    {
+        var p = Palettes.For(_settings.Theme);
+        void Seg(Button[] bs, int sel)
+        {
+            for (var i = 0; i < bs.Length; i++)
+            {
+                bs[i].Background = Brush(i == sel ? p.Sel : p.Chip);
+                bs[i].Foreground = Brush(i == sel ? "#FFFFFF" : p.Tx);
+            }
+        }
+        Seg(_arrowBtns, (int)_settings.Arrows);
+        Seg(_sizeBtns, (int)_settings.Size);
+        foreach (var b in new[] { _setNight, _themeNight }) { var on = _settings.Theme == AppTheme.Night; b.Background = Brush(on ? p.Sel : p.Chip); b.Foreground = Brush(on ? "#FFFFFF" : p.Tx); }
+        foreach (var b in new[] { _setLight, _themeLight }) { var on = _settings.Theme == AppTheme.Light; b.Background = Brush(on ? p.Sel : p.Chip); b.Foreground = Brush(on ? "#FFFFFF" : p.Tx); }
+        _syncing = true;
+        _tapEdges.IsChecked = _settings.TapEdges; _tapEdges.Content = _settings.TapEdges ? "On" : "Off";
+        _volKeys.IsChecked = _settings.VolumeKeys; _volKeys.Content = _settings.VolumeKeys ? "On" : "Off";
+        foreach (var k in new[] { _keepOn, _setKeepOn })
+        {
+            k.IsChecked = _settings.KeepScreenOn;
+            k.Content = _settings.KeepScreenOn ? "On" : "Off";
+        }
+        _syncing = false;
+    }
+
+    private void ApplyArrows()
+    {
+        var st = _settings.Arrows;
+        var px = PageNav.ArrowPx(_settings.Size);
+        var overlay = st == PageArrows.Edges || st == PageArrows.Corners;
+        _prevArrow.IsVisible = _nextArrow.IsVisible = overlay;
+        _pill.IsVisible = st == PageArrows.Pill;
+        _sliderPrev.IsVisible = _sliderNext.IsVisible = st == PageArrows.Slider;
+        var edge = st == PageArrows.Edges;
+        foreach (var (b, left) in new[] { (_prevArrow, true), (_nextArrow, false) })
+        {
+            b.Width = edge ? px * 0.8 : px;
+            b.Height = edge ? px * 2 : px;
+            b.FontSize = px * 0.55;
+            b.HorizontalAlignment = left ? Avalonia.Layout.HorizontalAlignment.Left : Avalonia.Layout.HorizontalAlignment.Right;
+            b.VerticalAlignment = edge ? Avalonia.Layout.VerticalAlignment.Center : Avalonia.Layout.VerticalAlignment.Bottom;
+            b.Margin = edge ? new Thickness(0) : new Thickness(14);
+            b.CornerRadius = edge ? (left ? new CornerRadius(0, 12, 12, 0) : new CornerRadius(12, 0, 0, 12)) : new CornerRadius(12);
+            b.BorderThickness = edge ? (left ? new Thickness(0, 1, 1, 1) : new Thickness(1, 1, 0, 1)) : new Thickness(1);
+        }
+        foreach (var b in new[] { _pillPrev, _pillNext }) { b.Width = b.Height = px; b.FontSize = px * 0.55; }
     }
 
     private void ApplyBrightness() => _dim.Opacity = (100 - _settings.Brightness) / 100.0 * 0.8;

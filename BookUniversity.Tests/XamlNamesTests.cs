@@ -24,4 +24,12 @@ public class XamlNamesTests
         var missing = wanted.Where(n => !have.Contains(n)).ToList();
         Assert.True(missing.Count == 0, "Missing in XAML: " + string.Join(", ", missing));
     }
+
+    [Fact]
+    public void IndexedSettingsButtons_ExistInXaml()
+    {
+        var xaml = File.ReadAllText(Path.Combine(Root(), "BookUniversity.Android", "MobileView.axaml"));
+        for (var i = 0; i < 5; i++) Assert.Contains($"x:Name=\"SetArrow{i}\"", xaml);
+        for (var i = 0; i < 3; i++) Assert.Contains($"x:Name=\"SizeBtn{i}\"", xaml);
+    }
 }

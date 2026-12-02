@@ -18,6 +18,17 @@ public class MainActivity : AvaloniaMainActivity<MobileApp>
 {
     public static MainActivity? Current { get; private set; }
 
+    // (next, turn): return true when the volume key was used to turn a page. turn is true once per press.
+    public static Func<bool, bool, bool>? VolumeKey { get; set; }
+
+    public override bool DispatchKeyEvent(KeyEvent? e)
+    {
+        if (e != null && (e.KeyCode == Keycode.VolumeDown || e.KeyCode == Keycode.VolumeUp) && VolumeKey != null
+            && VolumeKey(e.KeyCode == Keycode.VolumeDown, e.Action == KeyEventActions.Down && e.RepeatCount == 0))
+            return true;
+        return base.DispatchKeyEvent(e);
+    }
+
     public void SetKeepScreenOn(bool on) => RunOnUiThread(() =>
     {
         if (on) Window?.AddFlags(WindowManagerFlags.KeepScreenOn);
