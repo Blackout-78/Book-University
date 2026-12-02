@@ -4,12 +4,12 @@ using Xunit;
 public class BookKindTests
 {
     [Theory]
-    [InlineData("a.pdf", BookKind.Pdf)]
-    [InlineData("A.EPUB", BookKind.Epub)]
-    [InlineData("x.m4b", BookKind.Audio)]
-    [InlineData("x.MP3", BookKind.Audio)]
-    [InlineData("x.m4a", BookKind.Audio)]
-    public void FromFileName_Known(string name, BookKind kind) => Assert.Equal(kind, BookKinds.FromFileName(name));
+    [InlineData("a.pdf", "Pdf")]
+    [InlineData("A.EPUB", "Epub")]
+    [InlineData("x.m4b", "Audio")]
+    [InlineData("x.MP3", "Audio")]
+    [InlineData("x.m4a", "Audio")]
+    public void FromFileName_Known(string name, string kind) => Assert.Equal(kind, BookKinds.FromFileName(name)?.ToString());
 
     [Theory]
     [InlineData("a.txt")]
