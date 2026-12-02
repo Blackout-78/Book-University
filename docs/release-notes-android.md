@@ -1,3 +1,14 @@
+**Fixed in v0.9.2:** button text sat at the top of every button. It is now centered.
+
+**Changed in v0.9.2:**
+- Settings: three cards, real on/off switches, even segmented buttons, and a live preview that shows the arrow style and size you pick.
+- Reader: the top bar, page slider and tool buttons are hidden when you open a book. Tap the middle of the page to show or hide them.
+- Arrows are see-through (45%) and sit in the bottom corners. Slider style = corner buttons with a progress line between them.
+
+**Mockup (v0.9.2)**
+
+![Book University Settings and reader mockup](https://raw.githubusercontent.com/Blackout-78/book-university/main/docs/mockup-settings-reader-0.9.2.png)
+
 **Changed in v0.9.1:** new Library top and bottom. Title bar with a search button, underlined tabs (Library, Bookmarks, Settings), slimmer Continue card. Type chips and a Filter button (Reading, Finished, Unread) are in the bottom bar. Square Blackout corners. Cover grid unchanged.
 
 **Mockup (v0.9.1, option C)**

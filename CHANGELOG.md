@@ -2,6 +2,12 @@
 
 Offline, private PDF reader for Windows, Linux and Android.
 
+## v0.9.2 (build 19)
+- Fixed: button text sat at the top of every button (Settings, chips, toggles). It is now centered.
+- Changed: new Settings. Three cards (Page turning, Look, About), real on/off switches, even segmented buttons for Arrows and Arrow size, and a live preview of the arrow style and size.
+- Changed: reader bars (top bar, page slider, tools) are hidden when you open a book. Tap the middle of the page to show or hide them. The page now fills the screen.
+- Changed: page-turn arrows are see-through (45%) and sit 8px from the corner. Slider style: corner buttons with a progress line between them.
+
 ## v0.9.1 (build 18)
 - Changed: new library top and bottom. Title bar with search, underlined tabs (Library, Bookmarks, Settings) under it, slimmer Continue card.
 - Changed: type chips (All, PDF, EPUB, Audio) and a Filter button (Reading, Finished, Unread) now sit in the bottom bar. Square Blackout corners.

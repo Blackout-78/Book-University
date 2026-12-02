@@ -59,4 +59,14 @@ public class XamlNamesTests
         foreach (var kind in new[] { "Button", "ToggleButton" })
             Assert.Matches("<Style Selector=\"" + kind + "\">\\s*<Setter Property=\"VerticalContentAlignment\" Value=\"Center\" />", xaml);
     }
+
+    [Fact]
+    public void Settings_UsesSwitchesAndPreview()
+    {
+        var xaml = File.ReadAllText(Path.Combine(Root(), "BookUniversity.Android", "MobileView.axaml"));
+        foreach (var n in new[] { "TapEdgesSwitch", "VolumeKeysSwitch", "SetKeepOn" })
+            Assert.Matches("<ToggleSwitch x:Name=\"" + n + "\"", xaml);
+        foreach (var n in new[] { "PvPrev", "PvNext", "PvPill", "PvLine", "OverlayRow", "ReaderTopBar", "ReaderToolsBar", "ReaderSliderBar" })
+            Assert.Contains("x:Name=\"" + n + "\"", xaml);
+    }
 }
