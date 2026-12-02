@@ -16,6 +16,8 @@ internal sealed class ReaderSettings
         public ArrowSize Size { get; set; } = ArrowSize.Medium;
         public bool TapEdges { get; set; }
         public bool VolumeKeys { get; set; }
+        public int EpubFontSize { get; set; } = 18;
+        public bool EpubSerif { get; set; } = true;
         public Dictionary<string, bool> Invert { get; set; } = new();
     }
 
@@ -36,6 +38,7 @@ internal sealed class ReaderSettings
         }
         _d.Invert ??= new();
         _d.Brightness = Math.Clamp(_d.Brightness, 20, 100);
+        _d.EpubFontSize = Math.Clamp(_d.EpubFontSize, 12, 32);
         if (!Enum.IsDefined(_d.Arrows)) _d.Arrows = PageArrows.Edges;
         if (!Enum.IsDefined(_d.Size)) _d.Size = ArrowSize.Medium;
     }
@@ -50,6 +53,8 @@ internal sealed class ReaderSettings
     public ArrowSize Size { get => _d.Size; set => _d.Size = value; }
     public bool TapEdges { get => _d.TapEdges; set => _d.TapEdges = value; }
     public bool VolumeKeys { get => _d.VolumeKeys; set => _d.VolumeKeys = value; }
+    public int EpubFontSize { get => _d.EpubFontSize; set => _d.EpubFontSize = Math.Clamp(value, 12, 32); }
+    public bool EpubSerif { get => _d.EpubSerif; set => _d.EpubSerif = value; }
 
     public bool GetInvert(string bookId) => _d.Invert.TryGetValue(bookId, out var v) && v;
     public void SetInvert(string bookId, bool value) => _d.Invert[bookId] = value;

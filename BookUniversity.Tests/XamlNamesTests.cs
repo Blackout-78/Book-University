@@ -17,7 +17,7 @@ public class XamlNamesTests
     public void EveryFindControlName_ExistsInXaml()
     {
         var dir = Path.Combine(Root(), "BookUniversity.Android");
-        var code = File.ReadAllText(Path.Combine(dir, "MobileView.axaml.cs"));
+        var code = string.Join("\n", Directory.GetFiles(dir, "MobileView*.cs").Select(File.ReadAllText));
         var xaml = File.ReadAllText(Path.Combine(dir, "MobileView.axaml"));
         var wanted = Regex.Matches(code, "FindControl<\\w+>\\(\"(\\w+)\"\\)").Select(m => m.Groups[1].Value).Distinct();
         var have = Regex.Matches(xaml, "x:Name=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToHashSet();
@@ -39,5 +39,15 @@ public class XamlNamesTests
         // A <DynamicResource x:Key=...> in Resources crashes at startup (InvalidCastException on IBrush).
         var xaml = File.ReadAllText(Path.Combine(Root(), "BookUniversity.Android", "MobileView.axaml"));
         Assert.DoesNotContain("<DynamicResource", xaml);
+    }
+
+    [Fact]
+    public void XamlNames_AreUnique()
+    {
+        // A duplicate x:Name stops the page from loading.
+        var xaml = File.ReadAllText(Path.Combine(Root(), "BookUniversity.Android", "MobileView.axaml"));
+        var names = Regex.Matches(xaml, "x:Name=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToList();
+        var dupes = names.GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        Assert.True(dupes.Count == 0, "Duplicate x:Name: " + string.Join(", ", dupes));
     }
 }

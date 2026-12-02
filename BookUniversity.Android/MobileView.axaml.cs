@@ -14,7 +14,7 @@ using SkiaSharp;
 
 namespace BookUniversity;
 
-internal sealed record LibraryRow(string Id, string Title, string Subtitle, double Percent, string PctText, Bitmap? Cover, bool NoCover, IBrush Tint);
+internal sealed record LibraryRow(string Id, string Title, string Subtitle, double Percent, string PctText, Bitmap? Cover, bool NoCover, IBrush Tint, string TypeLabel);
 
 public partial class MobileView : UserControl
 {
@@ -175,7 +175,7 @@ public partial class MobileView : UserControl
         this.FindControl<Button>("BackButton")!.Click += (_, _) => ShowTab(_libraryRoot);
         this.FindControl<Button>("ZoomInButton")!.Click += async (_, _) => await SetZoomAsync(_zoom + 25);
         this.FindControl<Button>("ZoomOutButton")!.Click += async (_, _) => await SetZoomAsync(_zoom - 25);
-        this.FindControl<Button>("ZoomToggle")!.Click += (_, _) => _zoomPanel.IsVisible = !_zoomPanel.IsVisible;
+        this.FindControl<Button>("ZoomToggle")!.Click += (_, _) => { if (_kind == BookKind.Epub) ShowEpubChapters(); else _zoomPanel.IsVisible = !_zoomPanel.IsVisible; };
         this.FindControl<Button>("SearchToggle")!.Click += (_, _) => _searchPanel.IsVisible = !_searchPanel.IsVisible;
         this.FindControl<Button>("SearchGo")!.Click += async (_, _) => await SearchAsync();
         _searchBox.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await SearchAsync(); };
@@ -184,8 +184,8 @@ public partial class MobileView : UserControl
         _bookmarkButton.Click += (_, _) => ToggleBookmark();
         this.FindControl<MenuItem>("CloseBookItem")!.Click += (_, _) => ShowTab(_libraryRoot);
         _displayButton.Click += (_, _) => SetSheet(!_displaySheet.IsVisible);
-        foreach (var b in new[] { _prevArrow, _pillPrev, _sliderPrev }) b.Click += async (_, _) => await GoToAsync(PageNav.Target(_page, -1, _pageCount));
-        foreach (var b in new[] { _nextArrow, _pillNext, _sliderNext }) b.Click += async (_, _) => await GoToAsync(PageNav.Target(_page, 1, _pageCount));
+        foreach (var b in new[] { _prevArrow, _pillPrev, _sliderPrev }) b.Click += async (_, _) => await TurnAsync(-1);
+        foreach (var b in new[] { _nextArrow, _pillNext, _sliderNext }) b.Click += async (_, _) => await TurnAsync(1);
         for (var i = 0; i < _arrowBtns.Length; i++) { var v = (PageArrows)i; _arrowBtns[i].Click += (_, _) => { _settings.Arrows = v; _settings.Save(); ApplyArrows(); RefreshSettingsUi(); }; }
         for (var i = 0; i < _sizeBtns.Length; i++) { var v = (ArrowSize)i; _sizeBtns[i].Click += (_, _) => { _settings.Size = v; _settings.Save(); ApplyArrows(); RefreshSettingsUi(); }; }
         _tapEdges.IsCheckedChanged += (_, _) => { if (_syncing) return; _settings.TapEdges = _tapEdges.IsChecked == true; _settings.Save(); RefreshSettingsUi(); };
@@ -199,12 +199,12 @@ public partial class MobileView : UserControl
         {
             if (!_settings.TapEdges || _pdf == null) return;
             var z = PageNav.EdgeZone(e.GetPosition(_scroll).X, _scroll.Bounds.Width);
-            if (z != 0) await GoToAsync(PageNav.Target(_page, z, _pageCount));
+            if (z != 0) await TurnAsync(z);
         };
         MainActivity.VolumeKey = (next, turn) =>
         {
             if (!_readerRoot.IsVisible || !_settings.VolumeKeys) return false;
-            if (turn) _ = GoToAsync(PageNav.Target(_page, next ? 1 : -1, _pageCount));
+            if (turn) _ = TurnAsync(next ? 1 : -1);
             return true;
         };
         _sheetScrim.PointerPressed += (_, _) => SetSheet(false);
@@ -229,7 +229,7 @@ public partial class MobileView : UserControl
         _slider.ValueChanged += (_, _) => { if (!_syncing) _pageNum.Text = ((int)_slider.Value).ToString(); };
         _slider.AddHandler(PointerReleasedEvent, async (_, _) =>
         {
-            if (_syncing || _pdf == null) return;
+            if (_syncing || !BookOpen) return;
             await GoToAsync((int)Math.Round(_slider.Value) - 1);
         }, handledEventsToo: true);
         _scroll.SizeChanged += (_, _) => ApplyImageWidth();
@@ -262,6 +262,7 @@ public partial class MobileView : UserControl
             await GoToAsync(_resultPages[i]);
         };
 
+        InitBooks();
         ApplyTheme();
         ApplyArrows();
         ShowTab(_libraryRoot);
@@ -275,7 +276,8 @@ public partial class MobileView : UserControl
         if (top == null) return;
         top.BackRequested += (_, args) =>
         {
-            if (_displaySheet.IsVisible) { SetSheet(false); args.Handled = true; }
+            if (_audioChaptersPanel.IsVisible) { _audioChaptersPanel.IsVisible = false; args.Handled = true; }
+            else if (_displaySheet.IsVisible) { SetSheet(false); args.Handled = true; }
             else if (_readerRoot.IsVisible) { ShowTab(_libraryRoot); args.Handled = true; }
             else if (!_libraryRoot.IsVisible) { ShowTab(_libraryRoot); args.Handled = true; }
         };
@@ -290,8 +292,10 @@ public partial class MobileView : UserControl
 
     private void ShowTab(Control page)
     {
-        foreach (var p in new[] { _libraryRoot, _bookmarksRoot, _settingsRoot, _readerRoot }) p.IsVisible = ReferenceEquals(p, page);
-        _navBar.IsVisible = !ReferenceEquals(page, _readerRoot);
+        if (_audioRoot.IsVisible && !ReferenceEquals(page, _audioRoot)) SaveAudioPosition();
+        if (_readerRoot.IsVisible && !ReferenceEquals(page, _readerRoot) && _kind == BookKind.Epub && _entry != null) _store.Touch(_entry);
+        foreach (var p in new[] { _libraryRoot, _bookmarksRoot, _settingsRoot, _readerRoot, _audioRoot }) p.IsVisible = ReferenceEquals(p, page);
+        _navBar.IsVisible = !ReferenceEquals(page, _readerRoot) && !ReferenceEquals(page, _audioRoot);
         SetSheet(false);
         MainActivity.Current?.SetKeepScreenOn(ReferenceEquals(page, _readerRoot) && _settings.KeepScreenOn);
         _tabLibrary.Foreground = ReferenceEquals(page, _libraryRoot) ? Active : Idle;
@@ -314,10 +318,21 @@ public partial class MobileView : UserControl
     // ---------- Library ----------
 
     private static double Percent(LibraryEntry e) =>
-        e.LastOpened == DateTime.MinValue || e.Pages <= 0 ? 0 : Math.Round((e.LastPage + 1) * 100.0 / e.Pages);
+        e.LastOpened == DateTime.MinValue ? 0 : e.Kind switch
+        {
+            BookKind.Audio => e.DurationMs <= 0 ? 0 : Math.Round(Math.Min(100.0, e.PositionMs * 100.0 / e.DurationMs)),
+            BookKind.Epub => e.Pages <= 0 ? 0 : Math.Round(Math.Clamp((e.LastPage + e.ScrollFraction) * 100.0 / e.Pages, 0, 100)),
+            _ => e.Pages <= 0 ? 0 : Math.Round((e.LastPage + 1) * 100.0 / e.Pages)
+        };
 
     private static bool Started(LibraryEntry e) => e.LastOpened != DateTime.MinValue;
-    private static bool Finished(LibraryEntry e) => Started(e) && e.Pages > 0 && e.LastPage + 1 >= e.Pages;
+
+    private static bool Finished(LibraryEntry e) => Started(e) && e.Kind switch
+    {
+        BookKind.Audio => e.DurationMs > 0 && e.PositionMs >= e.DurationMs - 1500,
+        BookKind.Epub => e.Pages > 0 && e.LastPage + 1 >= e.Pages && e.ScrollFraction > 0.9,
+        _ => e.Pages > 0 && e.LastPage + 1 >= e.Pages
+    };
 
     private void SetFilter(int f)
     {
@@ -327,13 +342,20 @@ public partial class MobileView : UserControl
 
     private void StyleChips()
     {
+        var p = Palettes.For(_settings.Theme);
         var chips = new[] { _chipAll, _chipReading, _chipFinished, _chipUnread };
         for (var i = 0; i < chips.Length; i++)
         {
             var on = i == _filter;
-            var p = Palettes.For(_settings.Theme);
             chips[i].Background = Brush(on ? p.Sel : p.Chip);
             chips[i].Foreground = Brush(on ? "#FFFFFF" : p.Tx);
+        }
+        var types = new[] { _chipTypeAll, _chipTypePdf, _chipTypeEpub, _chipTypeAudio };
+        for (var i = 0; i < types.Length; i++)
+        {
+            var on = i == _typeFilter;
+            types[i].Background = Brush(on ? p.Sel : p.Chip);
+            types[i].Foreground = Brush(on ? "#FFFFFF" : p.Tx);
         }
     }
 
@@ -348,7 +370,12 @@ public partial class MobileView : UserControl
     }
 
     private static string SubOf(LibraryEntry e) =>
-        Finished(e) ? "Finished" : Started(e) ? $"Page {e.LastPage + 1} of {e.Pages}" : "Not started";
+        Finished(e) ? "Finished" : !Started(e) ? "Not started" : e.Kind switch
+        {
+            BookKind.Audio => $"{AudioTimeline.Format(e.PositionMs)} of {AudioTimeline.Format(e.DurationMs)}",
+            BookKind.Epub => $"Chapter {e.LastPage + 1} of {e.Pages}",
+            _ => $"Page {e.LastPage + 1} of {e.Pages}"
+        };
 
     private void RefreshLibrary()
     {
@@ -357,6 +384,7 @@ public partial class MobileView : UserControl
         var text = _libSearch.Text?.Trim();
         if (!string.IsNullOrEmpty(text))
             q = q.Where(e => e.Title.Contains(text, StringComparison.OrdinalIgnoreCase));
+        if (_typeFilter != 0) q = q.Where(e => (int)e.Kind == _typeFilter - 1);
         q = _filter switch
         {
             1 => q.Where(e => Started(e) && !Finished(e)),
@@ -370,7 +398,7 @@ public partial class MobileView : UserControl
             var pct = Percent(e);
             var cover = LoadCover(e);
             var tint = Tints[e.Title.Sum(c => c) % Tints.Length];
-            return new LibraryRow(e.Id, e.Title, SubOf(e), pct, pct + "%", cover, cover == null, tint);
+            return new LibraryRow(e.Id, e.Title, SubOf(e), pct, pct + "%", cover, cover == null, tint, BookKinds.Label(e.Kind));
         }).ToList();
         _libList.ItemsSource = rows;
 
@@ -381,6 +409,7 @@ public partial class MobileView : UserControl
         {
             _continueTitle.Text = cont.Title;
             _continueSub.Text = SubOf(cont);
+            _continueType.Text = BookKinds.Label(cont.Kind);
             _continuePct.Text = Percent(cont) + "% complete";
             _continueBar.Value = Percent(cont);
             _continueCover.Source = LoadCover(cont);
@@ -388,8 +417,8 @@ public partial class MobileView : UserControl
 
         if (_added + _duplicates + _failed == 0)
             _libStatus.Text = _store.Entries.Count == 0
-                ? "No PDFs yet. Tap + to add files or a folder."
-                : $"{rows.Count} of {_store.Entries.Count} PDFs. Tap one to open it.";
+                ? "No books yet. Tap + to add PDFs, EPUBs or audiobooks."
+                : $"{rows.Count} of {_store.Entries.Count} books. Tap one to open it.";
         _ = MakeThumbsAsync();
     }
 
@@ -412,6 +441,7 @@ public partial class MobileView : UserControl
         if (b.Name == "OpenBtn") { _ = OpenAsync(id); return; }
         var entry = _store.Entries.FirstOrDefault(x => x.Id == id);
         if (entry == null) return;
+        if (entry.Kind == BookKind.Audio && AudioEngine.BookId == entry.Id) { AudioEngine.Stop(); _timeline = null; _audioEntry = null; }
         _store.Remove(entry);
         _libStatus.Text = $"Removed {entry.Title} from the library. Your original file is untouched.";
         _added = _duplicates = _failed = 1;
@@ -439,11 +469,15 @@ public partial class MobileView : UserControl
         if (sp == null) return;
         var files = await sp.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Add PDFs",
+            Title = "Add books",
             AllowMultiple = true,
             FileTypeFilter = new[]
             {
-                new FilePickerFileType("PDF") { Patterns = new[] { "*.pdf" }, MimeTypes = new[] { "application/pdf" } }
+                new FilePickerFileType("Books and audiobooks")
+                {
+                    Patterns = new[] { "*.pdf", "*.epub", "*.m4b", "*.mp3", "*.m4a" },
+                    MimeTypes = new[] { "application/pdf", "application/epub+zip", "audio/*" }
+                }
             }
         });
         if (files.Count == 0) return;
@@ -467,13 +501,24 @@ public partial class MobileView : UserControl
     {
         try
         {
+            // Audio files in one folder become one audiobook. PDFs and EPUBs are added one by one.
+            var audio = new List<IStorageFile>();
+            var subs = new List<IStorageFolder>();
             await foreach (var item in folder.GetItemsAsync())
             {
-                if (item is IStorageFile f && f.Name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
-                    await AddFileAsync(f);
-                else if (item is IStorageFolder sub)
-                    await AddFolderItemsAsync(sub);
+                if (item is IStorageFile f)
+                {
+                    var k = BookKinds.FromFileName(f.Name);
+                    if (k == BookKind.Audio) audio.Add(f);
+                    else if (k != null) await AddFileAsync(f);
+                }
+                else if (item is IStorageFolder sub) subs.Add(sub);
             }
+            if (audio.Count > 0)
+                Tally(await _store.AddAudioAsync(folder.Name,
+                    audio.Select(a => (a.Name, (Func<Task<Stream>>)(() => a.OpenReadAsync()))).ToList(),
+                    AudioMeta.DurationMs, AudioMeta.Cover));
+            foreach (var sub in subs) await AddFolderItemsAsync(sub);
         }
         catch (Exception) { _failed++; }
     }
@@ -482,8 +527,18 @@ public partial class MobileView : UserControl
     {
         try
         {
+            var kind = BookKinds.FromFileName(f.Name);
+            if (kind == BookKind.Audio)
+            {
+                Tally(await _store.AddAudioAsync(Path.GetFileNameWithoutExtension(f.Name),
+                    new List<(string Name, Func<Task<Stream>> Open)> { (f.Name, () => f.OpenReadAsync()) },
+                    AudioMeta.DurationMs, AudioMeta.Cover));
+                return;
+            }
             await using var s = await f.OpenReadAsync();
-            Tally(await _store.AddAsync(f.Name, s));
+            if (kind == BookKind.Epub) Tally(await _store.AddEpubAsync(f.Name, s));
+            else if (kind == BookKind.Pdf) Tally(await _store.AddAsync(f.Name, s));
+            else _failed++;
         }
         catch (Exception) { _failed++; }
     }
@@ -498,7 +553,12 @@ public partial class MobileView : UserControl
             foreach (var p in _bookmarks.Get(e.Id))
             {
                 _allBookmarks.Add((e.Id, p));
-                lines.Add($"{e.Title} · Page {p + 1}");
+                lines.Add(e.Kind switch
+                {
+                    BookKind.Audio => $"{e.Title} · {AudioTimeline.Format(p * 1000L)}",
+                    BookKind.Epub => $"{e.Title} · Chapter {p + 1}",
+                    _ => $"{e.Title} · Page {p + 1}"
+                });
             }
         _allBookmarksList.ItemsSource = lines;
         _bookmarksEmpty.IsVisible = lines.Count == 0;
@@ -510,12 +570,17 @@ public partial class MobileView : UserControl
     {
         var entry = _store.Entries.FirstOrDefault(e => e.Id == id);
         if (entry == null) return;
+        if (entry.Kind == BookKind.Audio) { await OpenAudioAsync(entry, startPage); return; }
+        if (entry.Kind == BookKind.Epub) { await OpenEpubAsync(entry, startPage); return; }
         try
         {
             var bytes = await File.ReadAllBytesAsync(_store.PathOf(entry));
             var count = await Task.Run(() => { using var m = new MemoryStream(bytes); return Conversion.GetPageCount(m); });
             _entry = entry;
             _pdf = bytes;
+            _epub = null;
+            _kind = BookKind.Pdf;
+            ApplyReaderKind();
             _pageCount = count;
             _page = Math.Clamp(startPage ?? entry.LastPage, 0, count - 1);
             _zoom = 100;
@@ -538,8 +603,19 @@ public partial class MobileView : UserControl
     }
 
     // Zoom lock on: keep the zoom. Off: each page resets to 100%. Every new page starts at the top.
-    private async Task GoToAsync(int page)
+    private Task TurnAsync(int dir) =>
+        _kind == BookKind.Epub ? EpubTurnAsync(dir) : GoToAsync(PageNav.Target(_page, dir, _pageCount));
+
+    private async Task GoToAsync(int page, bool fromEnd = false)
     {
+        if (_kind == BookKind.Epub)
+        {
+            if (_epub == null || page < 0 || page >= _pageCount || page == _page) return;
+            _page = page;
+            if (_entry != null) { _entry.ScrollFraction = 0; _store.MarkOpened(_entry, _page); }
+            await RenderEpubChapterAsync(fromEnd ? 1 : 0);
+            return;
+        }
         if (_pdf == null || page < 0 || page >= _pageCount || page == _page) return;
         _page = page;
         if (_lock.IsChecked != true) _zoom = 100;
@@ -565,6 +641,7 @@ public partial class MobileView : UserControl
     private async Task SearchAsync()
     {
         var query = _searchBox.Text?.Trim();
+        if (_epub != null && !string.IsNullOrEmpty(query)) { SearchEpub(query); return; }
         if (_pdf == null || string.IsNullOrEmpty(query)) return;
         var bytes = _pdf;
         try
@@ -583,7 +660,7 @@ public partial class MobileView : UserControl
 
     private void ToggleBookmark()
     {
-        if (_pdf == null) return;
+        if (!BookOpen) return;
         if (!_bookmarks.Toggle(_key, _page)) _statusText.Text = "Could not save the bookmark.";
         UpdateLabels();
     }
@@ -632,17 +709,20 @@ public partial class MobileView : UserControl
     {
         _zoomBox.Text = _zoom.ToString();
         _syncing = true;
-        if (_pdf == null)
+        if (!BookOpen)
         {
-            _pageText.Text = "No PDF open";
+            _pageText.Text = "No book open";
             _pageNum.Text = "";
             _pageTotal.Text = "";
             _slider.IsEnabled = false;
             _syncing = false;
             return;
         }
-        var pct = Math.Round((_page + 1) * 100.0 / _pageCount);
-        _pageText.Text = $"Page {_page + 1} of {_pageCount} · {pct}%";
+        var epub = _kind == BookKind.Epub;
+        var pct = epub
+            ? Math.Round(Math.Clamp((_page + (_entry?.ScrollFraction ?? 0)) * 100.0 / _pageCount, 0, 100))
+            : Math.Round((_page + 1) * 100.0 / _pageCount);
+        _pageText.Text = epub ? $"Chapter {_page + 1} of {_pageCount} · {pct}%" : $"Page {_page + 1} of {_pageCount} · {pct}%";
         _pageNum.Text = (_page + 1).ToString();
         _pageTotal.Text = _pageCount.ToString();
         _slider.Maximum = Math.Max(2, _pageCount);
@@ -650,8 +730,8 @@ public partial class MobileView : UserControl
         _slider.Value = _page + 1;
         _syncing = false;
         _pillText.Text = $"{_page + 1} / {_pageCount}";
-        var hasPrev = _page > 0;
-        var hasNext = _page < _pageCount - 1;
+        var hasPrev = _page > 0 || epub;
+        var hasNext = _page < _pageCount - 1 || epub;
         foreach (var b in new[] { _prevArrow, _pillPrev, _sliderPrev }) b.IsEnabled = hasPrev;
         foreach (var b in new[] { _nextArrow, _pillNext, _sliderNext }) b.IsEnabled = hasNext;
         var has = _bookmarks.Has(_key, _page);
@@ -662,6 +742,7 @@ public partial class MobileView : UserControl
     // ---------- Theme and Display sheet ----------
 
     private bool _syncing;
+    private bool BookOpen => _pdf != null || _epub != null;
 
     private void ApplyTheme()
     {
@@ -713,6 +794,10 @@ public partial class MobileView : UserControl
         }
         Seg(_arrowBtns, (int)_settings.Arrows);
         Seg(_sizeBtns, (int)_settings.Size);
+        Seg(new[] { _fontSerif, _fontSans }, _settings.EpubSerif ? 0 : 1);
+        _sizeMinus.Background = _sizePlus.Background = Brush(p.Chip);
+        _sizeMinus.Foreground = _sizePlus.Foreground = Brush(p.Tx);
+        _sizeValue.Text = _settings.EpubFontSize.ToString();
         foreach (var b in new[] { _setNight, _themeNight }) { var on = _settings.Theme == AppTheme.Night; b.Background = Brush(on ? p.Sel : p.Chip); b.Foreground = Brush(on ? "#FFFFFF" : p.Tx); }
         foreach (var b in new[] { _setLight, _themeLight }) { var on = _settings.Theme == AppTheme.Light; b.Background = Brush(on ? p.Sel : p.Chip); b.Foreground = Brush(on ? "#FFFFFF" : p.Tx); }
         _syncing = true;
@@ -777,5 +862,6 @@ public partial class MobileView : UserControl
         UpdateLabels();
         var invertAfter = ReaderTheme.ShouldInvertPage(t, _settings.GetInvert(_key));
         if (_pdf != null && invertBefore != invertAfter) await RenderAsync(keepScroll: true);
+        if (_kind == BookKind.Epub && _epub != null && _readerRoot.IsVisible) await RenderEpubChapterAsync(EpubFraction());
     }
 }

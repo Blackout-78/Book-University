@@ -8,6 +8,11 @@ on:
       - 'BookUniversity/LibraryStore.cs'
       - 'BookUniversity/BookmarkStore.cs'
       - 'BookUniversity/PdfSearch.cs'
+      - 'BookUniversity/BookKind.cs'
+      - 'BookUniversity/EpubBook.cs'
+      - 'BookUniversity/AudioTimeline.cs'
+      - 'BookUniversity/Mp4Chapters.cs'
+      - 'BookUniversity/ReaderSettings.cs'
       - 'docs/**'
       - '.github/workflows/android.yml'
   workflow_dispatch:

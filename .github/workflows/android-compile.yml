@@ -1,0 +1,24 @@
+name: android-compile
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'BookUniversity.Android/**'
+      - 'BookUniversity/**'
+      - '.github/workflows/android-compile.yml'
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: dotnet workload install android
+      - run: dotnet build BookUniversity.Android/BookUniversity.Android.csproj -c Release

@@ -96,4 +96,35 @@ public class ReaderSettingsTests
         Assert.Equal(PageArrows.Edges, s.Arrows);
         Assert.Equal(ArrowSize.Medium, s.Size);
     }
+
+    [Fact]
+    public void EpubText_Defaults_Clamp_And_RoundTrip()
+    {
+        var p = Temp();
+        var s = new ReaderSettings(p);
+        Assert.Equal(18, s.EpubFontSize);
+        Assert.True(s.EpubSerif);
+        s.EpubFontSize = 99;
+        Assert.Equal(32, s.EpubFontSize);
+        s.EpubFontSize = 1;
+        Assert.Equal(12, s.EpubFontSize);
+        s.EpubFontSize = 22;
+        s.EpubSerif = false;
+        s.Save();
+        var r = new ReaderSettings(p);
+        Assert.Equal(22, r.EpubFontSize);
+        Assert.False(r.EpubSerif);
+    }
+
+    [Fact]
+    public void OldFile_WithoutEpubFields_UsesDefaults()
+    {
+        var p = Temp();
+        Directory.CreateDirectory(Path.GetDirectoryName(p)!);
+        File.WriteAllText(p, "{\"Brightness\":70}");
+        var s = new ReaderSettings(p);
+        Assert.Equal(70, s.Brightness);
+        Assert.Equal(18, s.EpubFontSize);
+        Assert.True(s.EpubSerif);
+    }
 }
