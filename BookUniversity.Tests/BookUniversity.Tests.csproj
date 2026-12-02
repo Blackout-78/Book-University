@@ -16,5 +16,9 @@
     <Compile Include="..\BookUniversity\ReaderSettings.cs" Link="Shared\ReaderSettings.cs" />
     <Compile Include="..\BookUniversity\Palette.cs" Link="Shared\Palette.cs" />
     <Compile Include="..\BookUniversity\PageNav.cs" Link="Shared\PageNav.cs" />
+    <Compile Include="..\BookUniversity\BookKind.cs" Link="Shared\BookKind.cs" />
+    <Compile Include="..\BookUniversity\EpubBook.cs" Link="Shared\EpubBook.cs" />
+    <Compile Include="..\BookUniversity\AudioTimeline.cs" Link="Shared\AudioTimeline.cs" />
+    <Compile Include="..\BookUniversity\Mp4Chapters.cs" Link="Shared\Mp4Chapters.cs" />
   </ItemGroup>
 </Project>
