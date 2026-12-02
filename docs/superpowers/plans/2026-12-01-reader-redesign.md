@@ -16,7 +16,7 @@
 - Icons: local `StreamGeometry` paths (Tabler outline, MIT), stored in `BookUniversity.Android/Icons.axaml`.
 - Version stamp bottom-left; full version in Settings. Release is `0.8.0`, build `13`.
 - Library grid, covers, Continue Reading card and filters are untouched.
-- Night palette: bg `#0E1424`, bar `#151B2E`, text `#E8EBF5`, muted `#98A2BD`, accent `#5B7CFF`. Light palette: bg `#EEF1F8`, bar `#FFFFFF`, text `#161C2E`, muted `#5B6580`, accent `#2F55D4`.
+- Blackout palette (user-approved). Night: bg `#000000`, bar `#0A0A0A`, sheet `#111111`, text `#F2F2F2`, muted `#9A9A9A`, line `#1C1C1C`, chip `#1C1C1C`, selected `#2A326F`, fill `#313A82`. Light: bg `#F2F2F2`, bar `#FFFFFF`, sheet `#FFFFFF`, text `#111111`, muted `#5C5C5C`, line `#DCDCDC`, chip `#E6E6E6`, selected `#2A326F`, fill `#2A326F`. Navy only on selected items and progress fill; rectangular 8px corners; progress marker is a thin white playhead line.
 - Touch targets at least 48dp; text contrast at least 4.5:1.
 
 ## Review Focus
@@ -67,9 +67,9 @@
 
 **Interfaces:**
 - Consumes: `AppTheme`
-- Produces: `sealed record Palette(string Bg, string Bar, string Tx, string Mu, string Ac, string Ln, string Chip)`; `static class Palettes { static Palette For(AppTheme t); static double Contrast(string hexA, string hexB) }` (WCAG relative-luminance ratio). Values from Global Constraints; Night `Ln #262E48`, `Chip #222A44`; Light `Ln #D9DEEC`, `Chip #E6EAF6`.
+- Produces: `sealed record Palette(string Bg, string Bar, string Sheet, string Tx, string Mu, string Ln, string Chip, string Sel, string Fill)`; `static class Palettes { static Palette For(AppTheme t); static double Contrast(string hexA, string hexB) }` (WCAG relative-luminance ratio). Values from Global Constraints.
 
-- [ ] **Step 1: Write failing tests**: `Contrast_BlackOnWhite_Is21`, and for both themes `Tx_On_Bg_AtLeast4_5`, `Tx_On_Bar_AtLeast4_5`, `Mu_On_Bg_AtLeast4_5`, `Mu_On_Bar_AtLeast4_5`.
+- [ ] **Step 1: Write failing tests**: `Contrast_BlackOnWhite_Is21`, and for both themes `Tx_On_Bg_AtLeast4_5`, `Tx_On_Bar_AtLeast4_5`, `Mu_On_Bg_AtLeast4_5`, `Mu_On_Bar_AtLeast4_5`, `White_On_Sel_AtLeast4_5`.
 - [ ] **Step 2: Run** `--filter PaletteTests` . Expected: FAIL (not defined).
 - [ ] **Step 3: Implement** `Palette`, `Palettes.For`, `Palettes.Contrast`.
 - [ ] **Step 4: Run.** Expected: all pass. If a pair misses 4.5, darken that Light value and say so in the commit message.
@@ -79,14 +79,14 @@
 
 **Files:**
 - Create: `BookUniversity.Android/Icons.axaml`
-- Modify: `BookUniversity.Android/MobileApp.axaml` (merge Icons, define brush resources), `BookUniversity.Android/MobileView.axaml` (replace hard-coded colors with `{DynamicResource Bg/Bar/Tx/Mu/Ac/Ln/Chip}`; new `ReaderRoot` top and bottom bars; `DisplaySheet`; remove `NightButton`), `BookUniversity.Android/MobileView.axaml.cs` (lines 46, 92, 149, 510, 521: replace `_night` with settings; wire sheet), `BookUniversity.Android/MainActivity.cs` (keep screen on flag)
+- Modify: `BookUniversity.Android/MobileApp.axaml` (merge Icons, define brush resources), `BookUniversity.Android/MobileView.axaml` (replace hard-coded colors with `{DynamicResource Bg/Bar/Sheet/Tx/Mu/Ln/Chip/Sel/Fill}`; new `ReaderRoot` top and bottom bars; `DisplaySheet`; remove `NightButton`), `BookUniversity.Android/MobileView.axaml.cs` (lines 46, 92, 149, 510, 521: replace `_night` with settings; wire sheet), `BookUniversity.Android/MainActivity.cs` (keep screen on flag)
 
 **Interfaces:**
 - Consumes: `ReaderSettings`, `ReaderTheme.ShouldInvertPage`, `Palettes.For`
-- Produces: `MobileView.ApplyTheme(AppTheme t)` (sets the seven brush resources on `Application.Current.Resources`); named controls `DisplayButton`, `DisplaySheet`, `ThemeNightButton`, `ThemeLightButton`, `InvertSwitch`, `BrightnessSlider`, `KeepOnSwitch`, `PageSlider`, `DimOverlay`.
+- Produces: `MobileView.ApplyTheme(AppTheme t)` (sets the nine brush resources on `Application.Current.Resources`); named controls `DisplayButton`, `DisplaySheet`, `ThemeNightButton`, `ThemeLightButton`, `InvertSwitch`, `BrightnessSlider`, `KeepOnSwitch`, `PageSlider`, `DimOverlay`.
 
 - [ ] **Step 1: Icons.axaml**: `StreamGeometry` keys `IconBack, IconSearch, IconMore, IconLock, IconZoom, IconBookmark, IconDisplay` from Tabler outline paths. Binding style: `PathIcon Data="{StaticResource IconX}"`.
-- [ ] **Step 2: Theme resources**: define the seven brush keys in `MobileApp.axaml`; `ApplyTheme` replaces their colors; call it in the `MobileView` constructor from `ReaderSettings.Theme`. Replace hard-coded Night colors in `MobileView.axaml` outside the library cover grid with the keys.
+- [ ] **Step 2: Theme resources**: define the nine brush keys in `MobileApp.axaml`; `ApplyTheme` replaces their colors; call it in the `MobileView` constructor from `ReaderSettings.Theme`. Replace hard-coded Night colors in `MobileView.axaml` outside the library cover grid with the keys.
 - [ ] **Step 3: Top bar**: back, two-line title (`TitleText` ellipsis, `SubText` "Page X of Y . N%"), search, more. Each button 48dp with `AutomationProperties.Name`. `TitleText` uses `TextTrimming="CharacterEllipsis"` inside a `*` column.
 - [ ] **Step 4: Bottom bar**: `PageSlider` (Minimum 1, Maximum page count; on drag release calls `GoToAsync(value-1)`), then four icon-over-label buttons (Zoom lock toggle, Zoom, Bookmark, Display). The current-page label shows beside the slider. The existing `ZoomPanel` and `SearchPanel` keep working.
 - [ ] **Step 5: Display sheet**: bottom-anchored `Border` over the reader, closes on outside tap. Theme segmented buttons call `ApplyTheme` and `settings.Save()` without re-rendering when `ShouldInvertPage` is unchanged, else `RenderAsync(keepScroll: true)`. `InvertSwitch` calls `SetInvert(_key, v)` then `RenderAsync(keepScroll: true)`. `BrightnessSlider` (20-100) sets `DimOverlay.Opacity = (100 - v) / 100.0 * 0.8`. `KeepOnSwitch` sets the window keep-screen-on flag in `MainActivity` (add `Window.AddFlags/ClearFlags(WindowManagerFlags.KeepScreenOn)`).

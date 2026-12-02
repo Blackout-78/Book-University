@@ -35,4 +35,4 @@ The library cover grid (poster layout) stays exactly as is. The reader's top bar
 - Invert pages is remembered per book and defaults to off, so covers display true. The mockup showed it on; off is the safe default because on reproduces the bug.
 - Theme and brightness are global. Brightness dims with an overlay inside the app only, it does not change system brightness.
 - Keep screen on is off by default and applies in the reader only.
-- Light palette: bg #EEF1F8, bar #FFFFFF, text #161C2E, muted #5B6580, accent #2F55D4. Night keeps the current palette: bg #0E1424, bar #151B2E, text #E8EBF5, muted #98A2BD, accent #5B7CFF.
+- Palette is the user's Blackout theme (approved 2026-12-01): plain black base, dark gray #1C1C1C surfaces, navy #2A326F and #313A82 only on selected items and progress, rectangular 8px corners, thin white playhead line. Light mode is the same navy on #F2F2F2 and white.
