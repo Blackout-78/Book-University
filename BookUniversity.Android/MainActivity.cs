@@ -18,13 +18,10 @@ public class MainActivity : AvaloniaMainActivity<MobileApp>
 {
     public static MainActivity? Current { get; private set; }
 
-    // (next, turn): return true when the volume key was used to turn a page. turn is true once per press.
-    public static Func<bool, bool, bool>? VolumeKey { get; set; }
-
     public override bool DispatchKeyEvent(KeyEvent? e)
     {
-        if (e != null && (e.KeyCode == Keycode.VolumeDown || e.KeyCode == Keycode.VolumeUp) && VolumeKey != null
-            && VolumeKey(e.KeyCode == Keycode.VolumeDown, e.Action == KeyEventActions.Down && e.RepeatCount == 0))
+        if (e != null && (e.KeyCode == Keycode.VolumeDown || e.KeyCode == Keycode.VolumeUp) && PlatformHooks.VolumeKey != null
+            && PlatformHooks.VolumeKey(e.KeyCode == Keycode.VolumeDown, e.Action == KeyEventActions.Down && e.RepeatCount == 0))
             return true;
         return base.DispatchKeyEvent(e);
     }
@@ -40,6 +37,7 @@ public class MainActivity : AvaloniaMainActivity<MobileApp>
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         Current = this;
+        PlatformHooks.KeepScreenOn = SetKeepScreenOn;
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Save(e.ExceptionObject?.ToString());
         AndroidEnvironment.UnhandledExceptionRaiser += (_, e) => Save(e.Exception.ToString());
         try

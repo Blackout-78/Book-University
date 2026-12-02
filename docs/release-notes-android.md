@@ -1,3 +1,5 @@
+**Added in v0.10.0:** the same app now also runs on Windows and Linux (separate download, release desktop-latest). Nothing changes on the phone.
+
 **Fixed in v0.9.2:** button text sat at the top of every button. It is now centered.
 
 **Changed in v0.9.2:**

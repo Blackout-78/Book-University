@@ -8,8 +8,8 @@
     <RootNamespace>BookUniversity</RootNamespace>
     <AssemblyName>BookUniversity.Android</AssemblyName>
     <ApplicationId>com.blackout78.bookuniversity</ApplicationId>
-    <ApplicationVersion>13</ApplicationVersion>
-    <ApplicationDisplayVersion>0.9.2</ApplicationDisplayVersion>
+    <ApplicationVersion>14</ApplicationVersion>
+    <ApplicationDisplayVersion>0.10.0</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <AndroidLinkMode>None</AndroidLinkMode>
@@ -39,5 +39,6 @@
     <Compile Include="..\BookUniversity\EpubBook.cs" Link="Shared\EpubBook.cs" />
     <Compile Include="..\BookUniversity\AudioTimeline.cs" Link="Shared\AudioTimeline.cs" />
     <Compile Include="..\BookUniversity\Mp4Chapters.cs" Link="Shared\Mp4Chapters.cs" />
+    <Compile Include="..\BookUniversity\PlatformHooks.cs" Link="Shared\PlatformHooks.cs" />
   </ItemGroup>
 </Project>

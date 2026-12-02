@@ -5,6 +5,7 @@ on:
     paths:
       - 'BookUniversity.Android/**'
       - 'BookUniversity/AppInfo.cs'
+      - 'BookUniversity/PlatformHooks.cs'
       - 'BookUniversity/LibraryStore.cs'
       - 'BookUniversity/BookmarkStore.cs'
       - 'BookUniversity/PdfSearch.cs'

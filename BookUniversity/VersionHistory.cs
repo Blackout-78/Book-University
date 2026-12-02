@@ -6,6 +6,7 @@ internal static class VersionHistory
 
     public static readonly string[] Lines =
     {
+        "v0.10.0 (build 20): Windows and Linux app with the same screens as the phone (PDF, EPUB, audiobooks)",
         "v0.9.2 (build 19): New Settings (cards, switches, live arrow preview), reader bars hide (tap page middle), see-through arrows, button text centered",
         "v0.9.1 (build 18): New library top and bottom: tabs under a title bar, type chips and Filter at the bottom",
         "v0.9.0 (build 17): EPUB books, audiobooks (M4B, MP3, M4A, folders), library type chips",
