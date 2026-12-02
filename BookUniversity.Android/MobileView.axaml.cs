@@ -197,9 +197,9 @@ public partial class MobileView : UserControl
         _historyText.Text = string.Join("\n", VersionHistory.Lines);
         _scroll.Tapped += async (_, e) =>
         {
-            if (!_settings.TapEdges || _pdf == null) return;
-            var z = PageNav.EdgeZone(e.GetPosition(_scroll).X, _scroll.Bounds.Width);
-            if (z != 0) await TurnAsync(z);
+            if (_pdf == null) return;
+            var z = _settings.TapEdges ? PageNav.EdgeZone(e.GetPosition(_scroll).X, _scroll.Bounds.Width) : 0;
+            if (z != 0) await TurnAsync(z); else SetChrome(!_chrome);
         };
         MainActivity.VolumeKey = (next, turn) =>
         {
@@ -263,6 +263,7 @@ public partial class MobileView : UserControl
         };
 
         InitBooks();
+        InitChrome();
         ApplyTheme();
         ApplyArrows();
         ShowTab(_libraryRoot);
@@ -305,6 +306,8 @@ public partial class MobileView : UserControl
         _tabLines[2].Background = ReferenceEquals(page, _settingsRoot) ? line : none;
         SetSheet(false);
         MainActivity.Current?.SetKeepScreenOn(ReferenceEquals(page, _readerRoot) && _settings.KeepScreenOn);
+        if (ReferenceEquals(page, _readerRoot) && !_readerWasOpen) SetChrome(false);
+        _readerWasOpen = ReferenceEquals(page, _readerRoot);
         _tabLibrary.Foreground = ReferenceEquals(page, _libraryRoot) ? Active : Idle;
         _tabBookmarks.Foreground = ReferenceEquals(page, _bookmarksRoot) ? Active : Idle;
         _tabSettings.Foreground = ReferenceEquals(page, _settingsRoot) ? Active : Idle;
@@ -743,8 +746,9 @@ public partial class MobileView : UserControl
         _pillText.Text = $"{_page + 1} / {_pageCount}";
         var hasPrev = _page > 0 || epub;
         var hasNext = _page < _pageCount - 1 || epub;
-        foreach (var b in new[] { _prevArrow, _pillPrev, _sliderPrev }) b.IsEnabled = hasPrev;
-        foreach (var b in new[] { _nextArrow, _pillNext, _sliderNext }) b.IsEnabled = hasNext;
+        foreach (var b in new[] { _prevArrow, _pillPrev, _sliderPrev, _ovPrev }) b.IsEnabled = hasPrev;
+        foreach (var b in new[] { _nextArrow, _pillNext, _sliderNext, _ovNext }) b.IsEnabled = hasNext;
+        _ovLine.Value = epub ? pct : (_pageCount > 1 ? _page * 100.0 / (_pageCount - 1) : 0);
         var has = _bookmarks.Has(_key, _page);
         _bookmarkLabel.Text = has ? "Saved" : "Bookmark";
         _bookmarkLabel.Foreground = has ? Active : Idle;
@@ -767,6 +771,11 @@ public partial class MobileView : UserControl
             foreach (var k in new[] { "SliderThumbBackground", "SliderThumbBackgroundPointerOver", "SliderThumbBackgroundPressed" }) r[k] = Brush(p.Tx);
             foreach (var k in new[] { "SliderTrackValueFill", "SliderTrackValueFillPointerOver", "SliderTrackValueFillPressed" }) r[k] = Brush(p.Fill);
             foreach (var k in new[] { "SliderTrackFill", "SliderTrackFillPointerOver", "SliderTrackFillPressed" }) r[k] = Brush(p.Chip);
+            foreach (var k in new[] { "ToggleSwitchFillOn", "ToggleSwitchFillOnPointerOver", "ToggleSwitchFillOnPressed", "ToggleSwitchStrokeOn", "ToggleSwitchStrokeOnPointerOver", "ToggleSwitchStrokeOnPressed" }) r[k] = Brush(p.Sel);
+            foreach (var k in new[] { "ToggleSwitchFillOff", "ToggleSwitchFillOffPointerOver", "ToggleSwitchFillOffPressed" }) r[k] = Brush(p.Chip);
+            foreach (var k in new[] { "ToggleSwitchStrokeOff", "ToggleSwitchStrokeOffPointerOver", "ToggleSwitchStrokeOffPressed" }) r[k] = Brush(p.Ln);
+            foreach (var k in new[] { "ToggleSwitchKnobFillOn", "ToggleSwitchKnobFillOnPointerOver", "ToggleSwitchKnobFillOnPressed" }) r[k] = Brush("#FFFFFF");
+            foreach (var k in new[] { "ToggleSwitchKnobFillOff", "ToggleSwitchKnobFillOffPointerOver", "ToggleSwitchKnobFillOffPressed" }) r[k] = Brush(p.Mu);
             app.RequestedThemeVariant = _settings.Theme == AppTheme.Light ? ThemeVariant.Light : ThemeVariant.Dark;
         }
         Active = Brush(p.Tx);
@@ -812,14 +821,13 @@ public partial class MobileView : UserControl
         foreach (var b in new[] { _setNight, _themeNight }) { var on = _settings.Theme == AppTheme.Night; b.Background = Brush(on ? p.Sel : p.Chip); b.Foreground = Brush(on ? "#FFFFFF" : p.Tx); }
         foreach (var b in new[] { _setLight, _themeLight }) { var on = _settings.Theme == AppTheme.Light; b.Background = Brush(on ? p.Sel : p.Chip); b.Foreground = Brush(on ? "#FFFFFF" : p.Tx); }
         _syncing = true;
-        _tapEdges.IsChecked = _settings.TapEdges; _tapEdges.Content = _settings.TapEdges ? "On" : "Off";
-        _volKeys.IsChecked = _settings.VolumeKeys; _volKeys.Content = _settings.VolumeKeys ? "On" : "Off";
-        foreach (var k in new[] { _keepOn, _setKeepOn })
-        {
-            k.IsChecked = _settings.KeepScreenOn;
-            k.Content = _settings.KeepScreenOn ? "On" : "Off";
-        }
+        _tapEdges.IsChecked = _settings.TapEdges;
+        _volKeys.IsChecked = _settings.VolumeKeys;
+        _setKeepOn.IsChecked = _settings.KeepScreenOn;
+        _keepOn.IsChecked = _settings.KeepScreenOn;
+        _keepOn.Content = _settings.KeepScreenOn ? "On" : "Off";
         _syncing = false;
+        UpdatePreview();
     }
 
     private void ApplyArrows()
@@ -830,6 +838,7 @@ public partial class MobileView : UserControl
         _prevArrow.IsVisible = _nextArrow.IsVisible = overlay;
         _pill.IsVisible = st == PageArrows.Pill;
         _sliderPrev.IsVisible = _sliderNext.IsVisible = st == PageArrows.Slider;
+        _overlayRow.IsVisible = st == PageArrows.Slider && !_chrome;
         var edge = st == PageArrows.Edges;
         foreach (var (b, left) in new[] { (_prevArrow, true), (_nextArrow, false) })
         {
@@ -838,11 +847,15 @@ public partial class MobileView : UserControl
             b.FontSize = px * 0.55;
             b.HorizontalAlignment = left ? Avalonia.Layout.HorizontalAlignment.Left : Avalonia.Layout.HorizontalAlignment.Right;
             b.VerticalAlignment = edge ? Avalonia.Layout.VerticalAlignment.Center : Avalonia.Layout.VerticalAlignment.Bottom;
-            b.Margin = edge ? new Thickness(0) : new Thickness(14);
+            b.Margin = edge ? new Thickness(0) : new Thickness(8);
+            b.Opacity = 1;
+            b.Background = Seethrough();
             b.CornerRadius = edge ? (left ? new CornerRadius(0, 12, 12, 0) : new CornerRadius(12, 0, 0, 12)) : new CornerRadius(12);
             b.BorderThickness = edge ? (left ? new Thickness(0, 1, 1, 1) : new Thickness(1, 1, 0, 1)) : new Thickness(1);
         }
         foreach (var b in new[] { _pillPrev, _pillNext }) { b.Width = b.Height = px; b.FontSize = px * 0.55; }
+        if (_pill is Border pb) { pb.Background = Seethrough(); pb.Opacity = 1; }
+        foreach (var b in new[] { _ovPrev, _ovNext }) { b.Width = b.Height = px; b.FontSize = px * 0.55; b.Background = Seethrough(); }
     }
 
     private void ApplyBrightness() => _dim.Opacity = (100 - _settings.Brightness) / 100.0 * 0.8;

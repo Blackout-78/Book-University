@@ -72,9 +72,9 @@ public partial class MobileView
         };
         _epubScroll.Tapped += async (_, e) =>
         {
-            if (!_settings.TapEdges || _epub == null) return;
-            var z = PageNav.EdgeZone(e.GetPosition(_epubScroll).X, _epubScroll.Bounds.Width);
-            if (z != 0) await EpubTurnAsync(z);
+            if (_epub == null) return;
+            var z = _settings.TapEdges ? PageNav.EdgeZone(e.GetPosition(_epubScroll).X, _epubScroll.Bounds.Width) : 0;
+            if (z != 0) await EpubTurnAsync(z); else SetChrome(!_chrome);
         };
         InitAudio();
     }
