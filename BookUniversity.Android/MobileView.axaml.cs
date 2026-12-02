@@ -201,7 +201,7 @@ public partial class MobileView : UserControl
             var z = _settings.TapEdges ? PageNav.EdgeZone(e.GetPosition(_scroll).X, _scroll.Bounds.Width) : 0;
             if (z != 0) await TurnAsync(z); else SetChrome(!_chrome);
         };
-        MainActivity.VolumeKey = (next, turn) =>
+        PlatformHooks.VolumeKey = (next, turn) =>
         {
             if (!_readerRoot.IsVisible || !_settings.VolumeKeys) return false;
             if (turn) _ = TurnAsync(next ? 1 : -1);
@@ -305,7 +305,7 @@ public partial class MobileView : UserControl
         _tabLines[1].Background = ReferenceEquals(page, _bookmarksRoot) ? line : none;
         _tabLines[2].Background = ReferenceEquals(page, _settingsRoot) ? line : none;
         SetSheet(false);
-        MainActivity.Current?.SetKeepScreenOn(ReferenceEquals(page, _readerRoot) && _settings.KeepScreenOn);
+        PlatformHooks.KeepScreenOn(ReferenceEquals(page, _readerRoot) && _settings.KeepScreenOn);
         if (ReferenceEquals(page, _readerRoot) && !_readerWasOpen) SetChrome(false);
         _readerWasOpen = ReferenceEquals(page, _readerRoot);
         _tabLibrary.Foreground = ReferenceEquals(page, _libraryRoot) ? Active : Idle;
@@ -798,7 +798,7 @@ public partial class MobileView : UserControl
         _settings.KeepScreenOn = on;
         _settings.Save();
         RefreshSettingsUi();
-        MainActivity.Current?.SetKeepScreenOn(_readerRoot.IsVisible && on);
+        PlatformHooks.KeepScreenOn(_readerRoot.IsVisible && on);
     }
 
     private void RefreshSettingsUi()

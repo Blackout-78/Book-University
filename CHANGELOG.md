@@ -2,6 +2,12 @@
 
 Offline, private PDF reader for Windows, Linux and Android.
 
+## v0.10.0 (build 20)
+- Added: Windows and Linux app. Same screens, features and look as the phone: library, PDF and EPUB reader, audiobooks, Settings.
+- Desktop: arrow keys, Page Up/Down or Space turn pages; Esc goes back; Space plays or pauses audio. Covers fill the window in more columns.
+- Desktop audio uses VLC: it is bundled on Windows. On Linux install it once with sudo apt install vlc.
+- Downloads: Windows .zip and Linux .tar.gz on the desktop-latest release.
+
 ## v0.9.2 (build 19)
 - Fixed: button text sat at the top of every button (Settings, chips, toggles). It is now centered.
 - Changed: new Settings. Three cards (Page turning, Look, About), real on/off switches, even segmented buttons for Arrows and Arrow size, and a live preview of the arrow style and size.

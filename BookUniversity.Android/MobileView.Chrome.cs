@@ -1,5 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -26,6 +29,13 @@ public partial class MobileView
         _pvNext = this.FindControl<Control>("PvNext")!;
         _pvPill = this.FindControl<Control>("PvPill")!;
         _pvLine = this.FindControl<Control>("PvLine")!;
+        // More cover columns when the window is wider (3 on a phone, more on a computer). Cover size stays the same.
+        var list = this.FindControl<ItemsControl>("LibList")!;
+        list.SizeChanged += (_, e) =>
+        {
+            var grid = list.GetVisualDescendants().OfType<UniformGrid>().FirstOrDefault();
+            if (grid != null) grid.Columns = Math.Max(3, (int)(e.NewSize.Width / 120));
+        };
         _ovPrev.Click += async (_, _) => await TurnAsync(-1);
         _ovNext.Click += async (_, _) => await TurnAsync(1);
     }
@@ -74,5 +84,26 @@ public partial class MobileView
         }
         ((Border)_pvPill).Background = bg;
         _pvLine.Margin = new Thickness(px + 20, 0, px + 20, 8 + px / 2 - 2);
+    }
+
+    // Keyboard on the computer: arrows, Page Up/Down and Space turn pages, Esc goes back, Space plays or pauses audio.
+    public bool HandleKey(Key key)
+    {
+        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox) return false;
+        if (_readerRoot.IsVisible)
+        {
+            switch (key)
+            {
+                case Key.Right: case Key.PageDown: case Key.Space: _ = TurnAsync(1); return true;
+                case Key.Left: case Key.PageUp: _ = TurnAsync(-1); return true;
+                case Key.Escape: ShowTab(_libraryRoot); return true;
+            }
+        }
+        else if (_audioRoot.IsVisible)
+        {
+            if (key == Key.Space) { TogglePlay(); return true; }
+            if (key == Key.Escape) { ShowTab(_libraryRoot); return true; }
+        }
+        return false;
     }
 }

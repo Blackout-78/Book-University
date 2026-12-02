@@ -2,7 +2,14 @@ name: build
 on:
   push:
     branches: [main]
+    paths:
+      - 'BookUniversity/**'
+      - 'BookUniversity.Android/**'
+      - 'docs/**'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     strategy:
@@ -18,8 +25,41 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - run: dotnet publish BookUniversity/BookUniversity.csproj -c Release -r ${{ matrix.rid }} --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o out
+      - name: Read version
+        shell: bash
+        run: echo "V=$(grep -oP 'Version = "\K[^"]+' BookUniversity/AppInfo.cs)" >> "$GITHUB_ENV"
+      - run: dotnet publish BookUniversity/BookUniversity.csproj -c Release -r ${{ matrix.rid }} --self-contained -o out
+      - name: Zip (Windows)
+        if: matrix.rid == 'win-x64'
+        shell: pwsh
+        run: Compress-Archive -Path out\* -DestinationPath "BookUniversity-Windows-v$env:V.zip"
+      - name: Pack (Linux)
+        if: matrix.rid == 'linux-x64'
+        run: tar -czf "BookUniversity-Linux-v$V.tar.gz" -C out .
       - uses: actions/upload-artifact@v4
         with:
           name: BookUniversity-${{ matrix.rid }}
-          path: out
+          path: |
+            BookUniversity-Windows-v*.zip
+            BookUniversity-Linux-v*.tar.gz
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -oP 'Version = "\K[^"]+' BookUniversity/AppInfo.cs)
+          B=$(grep -oP 'Build = \K[0-9]+' BookUniversity/AppInfo.cs)
+          ls -la dist
+          gh release delete desktop-latest --cleanup-tag -y || true
+          gh release create desktop-latest dist/* \
+            --title "Book University $V Windows and Linux (Build $B)" \
+            --notes-file docs/release-notes-desktop.md \
+            --target "$GITHUB_SHA"

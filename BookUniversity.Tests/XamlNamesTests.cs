@@ -69,4 +69,20 @@ public class XamlNamesTests
         foreach (var n in new[] { "PvPrev", "PvNext", "PvPill", "PvLine", "OverlayRow", "ReaderTopBar", "ReaderToolsBar", "ReaderSliderBar" })
             Assert.Contains("x:Name=\"" + n + "\"", xaml);
     }
+
+    [Fact]
+    public void BothApps_DefineEveryIconAndBrushTheScreensUse()
+    {
+        // The desktop app shows the same screens, so it needs the same icon and brush resources as the phone app.
+        var view = File.ReadAllText(Path.Combine(Root(), "BookUniversity.Android", "MobileView.axaml"));
+        var keys = Regex.Matches(view, "\\{(?:Static|Dynamic)Resource (\\w+)\\}").Select(m => m.Groups[1].Value)
+            .Where(k => k.StartsWith("Icon") || k.StartsWith("Bu")).Distinct().ToList();
+        Assert.NotEmpty(keys);
+        foreach (var app in new[] { Path.Combine("BookUniversity", "App.axaml"), Path.Combine("BookUniversity.Android", "MobileApp.axaml") })
+        {
+            var x = File.ReadAllText(Path.Combine(Root(), app));
+            var missing = keys.Where(k => !x.Contains("x:Key=\"" + k + "\"")).ToList();
+            Assert.True(missing.Count == 0, app + " is missing: " + string.Join(", ", missing));
+        }
+    }
 }

@@ -8,10 +8,19 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="11.2.3" />
-    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+    <PackageReference Include="Avalonia" Version="11.3.*" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.*" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.*" />
     <PackageReference Include="PDFtoImage" Version="4.*" />
     <PackageReference Include="PdfPig" Version="0.1.*" />
+    <PackageReference Include="LibVLCSharp" Version="3.9.*" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The same screens as the phone app: one set of code for Android, Windows and Linux. -->
+    <Compile Include="..\BookUniversity.Android\MobileView*.cs" Link="Ui\%(Filename)%(Extension)" />
+    <AvaloniaXaml Include="..\BookUniversity.Android\MobileView.axaml" Link="Ui\MobileView.axaml" />
   </ItemGroup>
 </Project>

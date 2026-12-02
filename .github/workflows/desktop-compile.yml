@@ -1,0 +1,24 @@
+name: desktop-compile
+on:
+  push:
+    branches-ignore: [main]
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build BookUniversity/BookUniversity.csproj -c Release
+      - name: Install a virtual screen
+        run: sudo apt-get update && sudo apt-get install -y xvfb libfontconfig1 libx11-6 libice6 libsm6
+      - name: Start the app for 15 seconds (it must stay running)
+        run: |
+          set +e
+          timeout 15 xvfb-run -a dotnet BookUniversity/bin/Release/net8.0/BookUniversity.dll
+          code=$?
+          echo "exit code: $code (124 = still running when stopped = good)"
+          test "$code" -eq 124
