@@ -1,3 +1,5 @@
+**Fixed in v0.8.2:** v0.8.1 crashed on launch. Fixed. Everything from v0.8.1 (page arrows, Settings) is included.
+
 **Added in v0.8.1:** page-turn arrows in the reader. Pick a style in Settings: Edges (default), Pill, Slider row or Corners, and a size: Small, Medium or Large. Optional: tap the left or right edge of the page, or use the volume keys (volume down = next page). New Settings page with theme, keep screen on, version history and Open GitHub Releases.
 
 **Fixed in v0.8.1:** the page slider handle now uses the Blackout colors.

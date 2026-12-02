@@ -3,17 +3,6 @@
              xmlns:local="using:BookUniversity"
              x:Class="BookUniversity.MobileView"
              Background="{DynamicResource BuBg}">
-  <UserControl.Resources>
-    <DynamicResource x:Key="SliderThumbBackground" ResourceKey="BuTx" />
-    <DynamicResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="BuTx" />
-    <DynamicResource x:Key="SliderThumbBackgroundPressed" ResourceKey="BuTx" />
-    <DynamicResource x:Key="SliderTrackValueFill" ResourceKey="BuFill" />
-    <DynamicResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="BuFill" />
-    <DynamicResource x:Key="SliderTrackValueFillPressed" ResourceKey="BuFill" />
-    <DynamicResource x:Key="SliderTrackFill" ResourceKey="BuChip" />
-    <DynamicResource x:Key="SliderTrackFillPointerOver" ResourceKey="BuChip" />
-    <DynamicResource x:Key="SliderTrackFillPressed" ResourceKey="BuChip" />
-  </UserControl.Resources>
   <UserControl.Styles>
     <Style Selector="Path.ic">
       <Setter Property="Stroke" Value="{DynamicResource BuTx}" />

@@ -32,4 +32,12 @@ public class XamlNamesTests
         for (var i = 0; i < 5; i++) Assert.Contains($"x:Name=\"SetArrow{i}\"", xaml);
         for (var i = 0; i < 3; i++) Assert.Contains($"x:Name=\"SizeBtn{i}\"", xaml);
     }
+
+    [Fact]
+    public void MobileView_HasNoDynamicResourceAliases()
+    {
+        // A <DynamicResource x:Key=...> in Resources crashes at startup (InvalidCastException on IBrush).
+        var xaml = File.ReadAllText(Path.Combine(Root(), "BookUniversity.Android", "MobileView.axaml"));
+        Assert.DoesNotContain("<DynamicResource", xaml);
+    }
 }

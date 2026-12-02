@@ -672,6 +672,9 @@ public partial class MobileView : UserControl
             r["BuBg"] = Brush(p.Bg); r["BuBar"] = Brush(p.Bar); r["BuSheet"] = Brush(p.Sheet);
             r["BuTx"] = Brush(p.Tx); r["BuMu"] = Brush(p.Mu); r["BuLn"] = Brush(p.Ln);
             r["BuChip"] = Brush(p.Chip); r["BuSel"] = Brush(p.Sel); r["BuFill"] = Brush(p.Fill);
+            foreach (var k in new[] { "SliderThumbBackground", "SliderThumbBackgroundPointerOver", "SliderThumbBackgroundPressed" }) r[k] = Brush(p.Tx);
+            foreach (var k in new[] { "SliderTrackValueFill", "SliderTrackValueFillPointerOver", "SliderTrackValueFillPressed" }) r[k] = Brush(p.Fill);
+            foreach (var k in new[] { "SliderTrackFill", "SliderTrackFillPointerOver", "SliderTrackFillPressed" }) r[k] = Brush(p.Chip);
             app.RequestedThemeVariant = _settings.Theme == AppTheme.Light ? ThemeVariant.Light : ThemeVariant.Dark;
         }
         Active = Brush(p.Tx);

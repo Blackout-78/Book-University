@@ -6,6 +6,7 @@ internal static class VersionHistory
 
     public static readonly string[] Lines =
     {
+        "v0.8.2 (build 16): Fixed startup crash in v0.8.1; slider colors now set in code",
         "v0.8.1 (build 15): Page arrows (4 styles, 3 sizes), tap edges and volume keys, new Settings page",
         "v0.8.0 (build 14): Reader redesign, Blackout Night and Light themes, dark covers no longer inverted",
         "v0.7.0 (build 12): Android library redesign: covers, Continue Reading, filters, + button",

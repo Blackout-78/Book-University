@@ -2,6 +2,9 @@
 
 Offline, private PDF reader for Windows, Linux and Android.
 
+## v0.8.2 (build 16)
+- Fixed: app crashed on launch in v0.8.1 (slider color aliases). Slider colors are now set in code. Added a test that blocks this.
+
 ## v0.8.1 (build 15)
 - Android: page-turn arrows in the reader. Four styles (Edges, Pill, Slider row, Corners) and three sizes, chosen in Settings. Optional tap on screen edges and volume keys to turn pages.
 - Android: new Settings page (page turning, theme, keep screen on, version history, Open GitHub Releases).
