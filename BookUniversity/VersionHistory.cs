@@ -6,6 +6,7 @@ internal static class VersionHistory
 
     public static readonly string[] Lines =
     {
+        "v0.9.2 (build 19): Fixed button text sitting at the top of buttons; it is now centered",
         "v0.9.1 (build 18): New library top and bottom: tabs under a title bar, type chips and Filter at the bottom",
         "v0.9.0 (build 17): EPUB books, audiobooks (M4B, MP3, M4A, folders), library type chips",
         "v0.8.2 (build 16): Fixed startup crash in v0.8.1; slider colors now set in code",

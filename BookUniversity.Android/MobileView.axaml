@@ -4,6 +4,12 @@
              x:Class="BookUniversity.MobileView"
              Background="{DynamicResource BuBg}">
   <UserControl.Styles>
+    <Style Selector="Button">
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton">
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
     <Style Selector="Path.ic">
       <Setter Property="Stroke" Value="{DynamicResource BuTx}" />
       <Setter Property="StrokeThickness" Value="2" />

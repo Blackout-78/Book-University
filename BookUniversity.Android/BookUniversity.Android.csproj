@@ -9,7 +9,7 @@
     <AssemblyName>BookUniversity.Android</AssemblyName>
     <ApplicationId>com.blackout78.bookuniversity</ApplicationId>
     <ApplicationVersion>12</ApplicationVersion>
-    <ApplicationDisplayVersion>0.9.1</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>0.9.2</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <AndroidLinkMode>None</AndroidLinkMode>
