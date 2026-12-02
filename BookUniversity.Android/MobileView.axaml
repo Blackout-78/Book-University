@@ -18,14 +18,40 @@
       <Setter Property="TextElement.Foreground" Value="White" />
     </Style>
   </UserControl.Styles>
-  <Grid RowDefinitions="*,Auto,Auto">
+  <Grid RowDefinitions="Auto,*,Auto,Auto">
 
-    <Grid Grid.Row="0">
+    <Border x:Name="TopBar" Grid.Row="0" Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuLn}" BorderThickness="0,0,0,1">
+      <StackPanel>
+        <Grid ColumnDefinitions="*,Auto" Height="52" Margin="14,0,4,0">
+          <TextBlock Text="Book University" Foreground="{DynamicResource BuTx}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button x:Name="TopSearch" Grid.Column="1" Width="48" Height="48" Background="Transparent" Padding="0"
+                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.Name="Search">
+            <Button.Content><Path Classes="ic" Data="{StaticResource IconSearch}" /></Button.Content>
+          </Button>
+        </Grid>
+        <Grid ColumnDefinitions="*,*,*">
+          <StackPanel>
+            <Button x:Name="TabLibrary" Content="Library" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="Transparent" />
+            <Border x:Name="TabLibraryLine" Height="3" Margin="28,0" />
+          </StackPanel>
+          <StackPanel Grid.Column="1">
+            <Button x:Name="TabBookmarks" Content="Bookmarks" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="Transparent" />
+            <Border x:Name="TabBookmarksLine" Height="3" Margin="28,0" />
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <Button x:Name="TabSettings" Content="Settings" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="Transparent" />
+            <Border x:Name="TabSettingsLine" Height="3" Margin="28,0" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Row="1">
 
       <Grid x:Name="LibraryRoot">
         <ScrollViewer>
           <StackPanel Margin="16,16,16,96" Spacing="14">
-            <TextBox x:Name="LibSearchBox" Height="46" CornerRadius="23" Watermark="Search your library" />
+            <TextBox x:Name="LibSearchBox" IsVisible="False" Height="44" CornerRadius="8" Watermark="Search your library" />
             <TextBlock x:Name="LibStatus" Foreground="{DynamicResource BuMu}" FontSize="13" TextWrapping="Wrap" />
             <Button x:Name="ContinueCard" IsVisible="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuLn}" BorderThickness="1" CornerRadius="16" Padding="12">
@@ -49,18 +75,6 @@
                 </Grid>
               </Grid>
             </Button>
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button x:Name="ChipTypeAll" Content="All" Height="40" MinWidth="56" CornerRadius="20" HorizontalContentAlignment="Center" />
-              <Button x:Name="ChipTypePdf" Content="PDF" Height="40" CornerRadius="20" HorizontalContentAlignment="Center" />
-              <Button x:Name="ChipTypeEpub" Content="EPUB" Height="40" CornerRadius="20" HorizontalContentAlignment="Center" />
-              <Button x:Name="ChipTypeAudio" Content="Audio" Height="40" CornerRadius="20" HorizontalContentAlignment="Center" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button x:Name="ChipAll" Content="All" Height="40" MinWidth="56" CornerRadius="20" HorizontalContentAlignment="Center" />
-              <Button x:Name="ChipReading" Content="Reading" Height="40" CornerRadius="20" HorizontalContentAlignment="Center" />
-              <Button x:Name="ChipFinished" Content="Finished" Height="40" CornerRadius="20" HorizontalContentAlignment="Center" />
-              <Button x:Name="ChipUnread" Content="Unread" Height="40" CornerRadius="20" HorizontalContentAlignment="Center" />
-            </StackPanel>
             <ItemsControl x:Name="LibList">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -101,7 +115,7 @@
             </ItemsControl>
           </StackPanel>
         </ScrollViewer>
-        <Button x:Name="FabButton" Content="+" Width="56" Height="56" FontSize="28" CornerRadius="16"
+        <Button x:Name="FabButton" Content="+" Width="56" Height="56" FontSize="28" CornerRadius="8"
                 Background="{DynamicResource BuSel}" Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                 Margin="16" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
           <Button.Flyout>
@@ -439,20 +453,40 @@
 
     </Grid>
 
-    <Border x:Name="NavBar" Grid.Row="1" Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuLn}" BorderThickness="0,1,0,0">
-      <Grid ColumnDefinitions="*,*,*">
-        <Button x:Name="TabLibrary" Content="Library" Height="52" HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Center" Background="Transparent" />
-        <Button x:Name="TabBookmarks" Grid.Column="1" Content="Bookmarks" Height="52" HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Center" Background="Transparent" />
-        <Button x:Name="TabSettings" Grid.Column="2" Content="Settings" Height="52" HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Center" Background="Transparent" />
+    <Border x:Name="NavBar" Grid.Row="2" Background="{DynamicResource BuBar}" BorderBrush="{DynamicResource BuLn}" BorderThickness="0,1,0,0" Padding="10,8">
+      <Grid ColumnDefinitions="*,Auto">
+        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button x:Name="ChipTypeAll" Content="All" Height="40" MinWidth="56" CornerRadius="8" HorizontalContentAlignment="Center" />
+            <Button x:Name="ChipTypePdf" Content="PDF" Height="40" CornerRadius="8" HorizontalContentAlignment="Center" />
+            <Button x:Name="ChipTypeEpub" Content="EPUB" Height="40" CornerRadius="8" HorizontalContentAlignment="Center" />
+            <Button x:Name="ChipTypeAudio" Content="Audio" Height="40" CornerRadius="8" HorizontalContentAlignment="Center" />
+          </StackPanel>
+        </ScrollViewer>
+        <Button x:Name="FilterButton" Grid.Column="1" Margin="6,0,0,0" Height="40" CornerRadius="8" Padding="10,0" HorizontalContentAlignment="Center">
+          <Button.Content>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Path Classes="ic" Data="{StaticResource IconFilter}" />
+              <TextBlock x:Name="FilterLabel" Text="Filter" VerticalAlignment="Center" FontSize="13" />
+            </StackPanel>
+          </Button.Content>
+          <Button.Flyout>
+            <Flyout Placement="TopEdgeAlignedRight">
+              <StackPanel MinWidth="190" Spacing="6">
+                <Button x:Name="ChipAll" Content="All" Height="40" CornerRadius="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                <Button x:Name="ChipReading" Content="Reading" Height="40" CornerRadius="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                <Button x:Name="ChipFinished" Content="Finished" Height="40" CornerRadius="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                <Button x:Name="ChipUnread" Content="Unread" Height="40" CornerRadius="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
       </Grid>
     </Border>
 
-    <Border Grid.Row="2" Background="{DynamicResource BuBar}" Padding="10,2,10,4">
+    <Border Grid.Row="3" Background="{DynamicResource BuBar}" Padding="10,2,10,4">
       <TextBlock x:Name="StampText" Foreground="{DynamicResource BuMu}" FontSize="10" HorizontalAlignment="Left" />
     </Border>
-    <Border x:Name="DimOverlay" Grid.RowSpan="3" Background="Black" Opacity="0" IsHitTestVisible="False" />
+    <Border x:Name="DimOverlay" Grid.Row="0" Grid.RowSpan="4" Background="Black" Opacity="0" IsHitTestVisible="False" />
   </Grid>
 </UserControl>

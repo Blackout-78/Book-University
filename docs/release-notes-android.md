@@ -1,3 +1,9 @@
+**Changed in v0.9.1:** new Library top and bottom. Title bar with a search button, underlined tabs (Library, Bookmarks, Settings), slimmer Continue card. Type chips and a Filter button (Reading, Finished, Unread) are in the bottom bar. Square Blackout corners. Cover grid unchanged.
+
+**Mockup (v0.9.1, option C)**
+
+![Book University library top and bottom mockup](https://raw.githubusercontent.com/Blackout-78/book-university/main/docs/mockup-library-0.9.1-options.png)
+
 **Added in v0.9.0:** EPUB books and audiobooks.
 - EPUB: reflowing text, text size and Serif/Sans (Display sheet), chapter list, search, bookmarks, position remembered. Page arrows scroll one screen, then go to the next chapter. No pictures inside EPUBs yet.
 - Audiobooks: M4B, MP3, M4A, or a folder of files as one book. -30s/+30s, speed, sleep timer, chapters, bookmarks, keeps playing with the screen off.

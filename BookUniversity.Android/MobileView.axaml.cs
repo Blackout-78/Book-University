@@ -295,7 +295,14 @@ public partial class MobileView : UserControl
         if (_audioRoot.IsVisible && !ReferenceEquals(page, _audioRoot)) SaveAudioPosition();
         if (_readerRoot.IsVisible && !ReferenceEquals(page, _readerRoot) && _kind == BookKind.Epub && _entry != null) _store.Touch(_entry);
         foreach (var p in new[] { _libraryRoot, _bookmarksRoot, _settingsRoot, _readerRoot, _audioRoot }) p.IsVisible = ReferenceEquals(p, page);
-        _navBar.IsVisible = !ReferenceEquals(page, _readerRoot) && !ReferenceEquals(page, _audioRoot);
+        _navBar.IsVisible = ReferenceEquals(page, _libraryRoot);
+        _topBar.IsVisible = ReferenceEquals(page, _libraryRoot) || ReferenceEquals(page, _bookmarksRoot) || ReferenceEquals(page, _settingsRoot);
+        _topSearch.IsVisible = ReferenceEquals(page, _libraryRoot);
+        var line = Brush(Palettes.For(_settings.Theme).Fill);
+        var none = Brush("#00000000");
+        _tabLines[0].Background = ReferenceEquals(page, _libraryRoot) ? line : none;
+        _tabLines[1].Background = ReferenceEquals(page, _bookmarksRoot) ? line : none;
+        _tabLines[2].Background = ReferenceEquals(page, _settingsRoot) ? line : none;
         SetSheet(false);
         MainActivity.Current?.SetKeepScreenOn(ReferenceEquals(page, _readerRoot) && _settings.KeepScreenOn);
         _tabLibrary.Foreground = ReferenceEquals(page, _libraryRoot) ? Active : Idle;
@@ -337,6 +344,7 @@ public partial class MobileView : UserControl
     private void SetFilter(int f)
     {
         _filter = f;
+        _filterButton.Flyout?.Hide();
         RefreshLibrary();
     }
 
@@ -350,6 +358,9 @@ public partial class MobileView : UserControl
             chips[i].Background = Brush(on ? p.Sel : p.Chip);
             chips[i].Foreground = Brush(on ? "#FFFFFF" : p.Tx);
         }
+        _filterButton.Background = Brush(_filter != 0 ? p.Sel : p.Chip);
+        _filterButton.Foreground = Brush(_filter != 0 ? "#FFFFFF" : p.Tx);
+        _filterLabel.Text = _filter switch { 1 => "Reading", 2 => "Finished", 3 => "Unread", _ => "Filter" };
         var types = new[] { _chipTypeAll, _chipTypePdf, _chipTypeEpub, _chipTypeAudio };
         for (var i = 0; i < types.Length; i++)
         {

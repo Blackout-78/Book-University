@@ -22,6 +22,7 @@
     <StreamGeometry x:Key="IconZoom">M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M7 10l6 0M10 7l0 6M21 21l-6 -6</StreamGeometry>
     <StreamGeometry x:Key="IconBookmark">M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4z</StreamGeometry>
     <StreamGeometry x:Key="IconDisplay">M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M3 12h1M12 3v1M20 12h1M12 20v1M5.6 5.6l.7 .7M18.4 5.6l-.7 .7M17.7 17.7l.7 .7M6.3 17.7l-.7 .7</StreamGeometry>
+    <StreamGeometry x:Key="IconFilter">M4 6h16M7 12h10M10 18h4</StreamGeometry>
     <StreamGeometry x:Key="IconPlay">M7 4v16l13 -8z</StreamGeometry>
     <StreamGeometry x:Key="IconPause">M6 5h4v14h-4zM14 5h4v14h-4z</StreamGeometry>
     <StreamGeometry x:Key="IconList">M9 6l11 0M9 12l11 0M9 18l11 0M5 6l0 .01M5 12l0 .01M5 18l0 .01</StreamGeometry>

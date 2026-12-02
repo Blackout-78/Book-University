@@ -2,7 +2,7 @@ namespace BookUniversity;
 
 internal static class AppInfo
 {
-    public const string Version = "0.9.0";
-    public const int Build = 17;
+    public const string Version = "0.9.1";
+    public const int Build = 18;
     public static string Stamp => $"Book University v{Version} (build {Build})";
 }

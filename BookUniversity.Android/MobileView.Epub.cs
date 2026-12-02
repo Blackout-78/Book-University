@@ -17,10 +17,24 @@ public partial class MobileView
     private Button _chipTypeAll = null!, _chipTypePdf = null!, _chipTypeEpub = null!, _chipTypeAudio = null!;
     private TextBlock _continueType = null!;
     private int _typeFilter; // 0 All, 1 PDF, 2 EPUB, 3 Audio
+    private Control _topBar = null!;
+    private Button _topSearch = null!, _filterButton = null!;
+    private TextBlock _filterLabel = null!;
+    private Border[] _tabLines = null!;
     private DateTime _epubSaved = DateTime.MinValue;
 
     private void InitBooks()
     {
+        _topBar = this.FindControl<Control>("TopBar")!;
+        _topSearch = this.FindControl<Button>("TopSearch")!;
+        _filterButton = this.FindControl<Button>("FilterButton")!;
+        _filterLabel = this.FindControl<TextBlock>("FilterLabel")!;
+        _tabLines = new[] { this.FindControl<Border>("TabLibraryLine")!, this.FindControl<Border>("TabBookmarksLine")!, this.FindControl<Border>("TabSettingsLine")! };
+        _topSearch.Click += (_, _) =>
+        {
+            _libSearch.IsVisible = !_libSearch.IsVisible;
+            if (_libSearch.IsVisible) _libSearch.Focus(); else _libSearch.Text = "";
+        };
         _chipTypeAll = this.FindControl<Button>("ChipTypeAll")!;
         _chipTypePdf = this.FindControl<Button>("ChipTypePdf")!;
         _chipTypeEpub = this.FindControl<Button>("ChipTypeEpub")!;
