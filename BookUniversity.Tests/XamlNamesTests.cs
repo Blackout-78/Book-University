@@ -50,4 +50,13 @@ public class XamlNamesTests
         var dupes = names.GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         Assert.True(dupes.Count == 0, "Duplicate x:Name: " + string.Join(", ", dupes));
     }
+
+    [Fact]
+    public void Buttons_CenterTheirTextVertically()
+    {
+        // Without this style the label sits at the top of every button.
+        var xaml = File.ReadAllText(Path.Combine(Root(), "BookUniversity.Android", "MobileView.axaml"));
+        foreach (var kind in new[] { "Button", "ToggleButton" })
+            Assert.Matches("<Style Selector=\"" + kind + "\">\\s*<Setter Property=\"VerticalContentAlignment\" Value=\"Center\" />", xaml);
+    }
 }
