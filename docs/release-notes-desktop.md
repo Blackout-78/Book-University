@@ -1,3 +1,5 @@
+**Fixed in v0.11.1:** highlighting stopped at the first word on phones (the drag scrolled the page instead). Press and hold a word, then drag: every word up to your finger is selected.
+
 **Added in v0.11.0:** highlights and notes in PDFs and EPUBs.
 - Press and hold a word, drag to the last word, let go. The highlight toolbar shows: 4 colors (yellow, blue, green, red), Note, Copy.
 - Tap a highlight to change its color, edit its note, copy it, or delete it.
@@ -11,14 +13,14 @@
 **Added in v0.10.0:** Book University for Windows and Linux. Same screens and features as the phone: library with covers, PDF and EPUB reading, audiobooks (M4B, MP3, M4A, folders), bookmarks, search, Night and Light themes. Offline, no Google.
 
 **Install (Windows)**
-1. Download `BookUniversity-Windows-v0.11.0.zip` from this release.
+1. Download `BookUniversity-Windows-v0.11.1.zip` from this release.
 2. Right-click the zip, choose Extract All.
 3. Open the extracted folder and run `BookUniversity.exe`.
 4. To update later: download the new zip, delete the old folder, extract the new one.
 
 **Install (Linux)**
-1. Download `BookUniversity-Linux-v0.11.0.tar.gz` from this release.
-2. Extract it into a new folder: `mkdir BookUniversity && tar -xzf BookUniversity-Linux-v0.11.0.tar.gz -C BookUniversity`
+1. Download `BookUniversity-Linux-v0.11.1.tar.gz` from this release.
+2. Extract it into a new folder: `mkdir BookUniversity && tar -xzf BookUniversity-Linux-v0.11.1.tar.gz -C BookUniversity`
 3. Run `./BookUniversity/BookUniversity`
 4. For audiobooks, install VLC once: `sudo apt install vlc`
 

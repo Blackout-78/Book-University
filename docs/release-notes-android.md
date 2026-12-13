@@ -1,3 +1,5 @@
+**Fixed in v0.11.1:** highlighting stopped at the first word on phones (the drag scrolled the page instead). Press and hold a word, then drag: every word up to your finger is selected.
+
 **Added in v0.11.0:** highlights and notes in PDFs and EPUBs.
 - Press and hold a word, drag to the last word, let go. The highlight toolbar shows: 4 colors (yellow, blue, green, red), Note, Copy.
 - Tap a highlight to change its color, edit its note, copy it, or delete it.

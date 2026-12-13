@@ -6,6 +6,7 @@ internal static class VersionHistory
 
     public static readonly string[] Lines =
     {
+        "v0.11.1 (build 22): Fixed highlighting stopping at one word on phones (drag now selects many words)",
         "v0.11.0 (build 21): Highlights and notes in PDFs and EPUBs: 4 colors, notes, copy, a list per book with Jump",
         "v0.10.0 (build 20): Windows and Linux app with the same screens as the phone (PDF, EPUB, audiobooks)",
         "v0.9.2 (build 19): New Settings (cards, switches, live arrow preview), reader bars hide (tap page middle), see-through arrows, button text centered",

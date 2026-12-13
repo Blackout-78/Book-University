@@ -2,6 +2,9 @@
 
 Offline, private PDF reader for Windows, Linux and Android.
 
+## v0.11.1 (build 22)
+- Fixed: on phones a highlight stopped at the first word. Dragging after press-and-hold scrolled the page instead. Now the drag selects every word up to your finger (PDF and EPUB).
+
 ## v0.11.0 (build 21)
 - Added: highlights and notes in PDFs and EPUBs. Press and hold a word, drag to the last word, let go. Pick one of 4 colors (yellow, blue, green, red), add a note, or copy the text.
 - Added: tap a highlight to change its color, edit its note, copy it, or delete it.

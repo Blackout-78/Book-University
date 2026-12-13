@@ -132,7 +132,8 @@ public partial class MobileView
         }
         if (!_selecting || _holdTarget == null) return;
         extend(e.GetPosition(_holdTarget));
-        e.Handled = true; // stop the page from scrolling while selecting
+        e.Handled = true;
+        e.PreventGestureRecognition(); // stop the page's scroll gesture taking the finger mid-drag
     }
 
     private void EndHold(PointerReleasedEventArgs e)
@@ -140,6 +141,7 @@ public partial class MobileView
         CancelHold();
         if (!_selecting) return;
         e.Handled = true;
+        e.PreventGestureRecognition();
         e.Pointer.Capture(null);
         FinishSelection();
     }
