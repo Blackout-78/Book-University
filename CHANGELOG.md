@@ -2,6 +2,12 @@
 
 Offline, private PDF reader for Windows, Linux and Android.
 
+## v0.11.0 (build 21)
+- Added: highlights and notes in PDFs and EPUBs. Press and hold a word, drag to the last word, let go. Pick one of 4 colors (yellow, blue, green, red), add a note, or copy the text.
+- Added: tap a highlight to change its color, edit its note, copy it, or delete it.
+- Added: Highlights button in the reader top bar. Lists every highlight and note in the book (All, Highlights, Notes). Tap a card to jump to that page.
+- Saved on your device only (highlights.json). PDF pages that are only a picture (scans) have no text to highlight. In EPUBs one highlight stays inside one paragraph.
+
 ## v0.10.0 (build 20)
 - Added: Windows and Linux app. Same screens, features and look as the phone: library, PDF and EPUB reader, audiobooks, Settings.
 - Desktop: arrow keys, Page Up/Down or Space turn pages; Esc goes back; Space plays or pauses audio. Covers fill the window in more columns.

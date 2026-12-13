@@ -1,3 +1,13 @@
+**Added in v0.11.0:** highlights and notes in PDFs and EPUBs.
+- Press and hold a word, drag to the last word, let go. The highlight toolbar shows: 4 colors (yellow, blue, green, red), Note, Copy.
+- Tap a highlight to change its color, edit its note, copy it, or delete it.
+- Highlights button (pen) in the reader top bar: every highlight and note in the book, with All, Highlights and Notes filters. Tap a card to jump there.
+- Saved on your device only. Scanned PDF pages (pictures only) have no text to highlight. In EPUBs one highlight stays inside one paragraph.
+
+**Mockup (v0.11.0)**
+
+![Book University highlights and notes mockup](https://raw.githubusercontent.com/Blackout-78/book-university/main/docs/mockup-highlights-0.11.0.png)
+
 **Added in v0.10.0:** the same app now also runs on Windows and Linux (separate download, release desktop-latest). Nothing changes on the phone.
 
 **Fixed in v0.9.2:** button text sat at the top of every button. It is now centered.

@@ -20,5 +20,6 @@
     <Compile Include="..\BookUniversity\EpubBook.cs" Link="Shared\EpubBook.cs" />
     <Compile Include="..\BookUniversity\AudioTimeline.cs" Link="Shared\AudioTimeline.cs" />
     <Compile Include="..\BookUniversity\Mp4Chapters.cs" Link="Shared\Mp4Chapters.cs" />
+    <Compile Include="..\BookUniversity\HighlightStore.cs" Link="Shared\HighlightStore.cs" />
   </ItemGroup>
 </Project>

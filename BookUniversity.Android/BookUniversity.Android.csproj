@@ -9,7 +9,7 @@
     <AssemblyName>BookUniversity.Android</AssemblyName>
     <ApplicationId>com.blackout78.bookuniversity</ApplicationId>
     <ApplicationVersion>14</ApplicationVersion>
-    <ApplicationDisplayVersion>0.10.0</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>0.11.0</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <AndroidLinkMode>None</AndroidLinkMode>
@@ -40,5 +40,6 @@
     <Compile Include="..\BookUniversity\AudioTimeline.cs" Link="Shared\AudioTimeline.cs" />
     <Compile Include="..\BookUniversity\Mp4Chapters.cs" Link="Shared\Mp4Chapters.cs" />
     <Compile Include="..\BookUniversity\PlatformHooks.cs" Link="Shared\PlatformHooks.cs" />
+    <Compile Include="..\BookUniversity\HighlightStore.cs" Link="Shared\HighlightStore.cs" />
   </ItemGroup>
 </Project>

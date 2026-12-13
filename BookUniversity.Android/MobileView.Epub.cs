@@ -72,11 +72,12 @@ public partial class MobileView
         };
         _epubScroll.Tapped += async (_, e) =>
         {
-            if (_epub == null) return;
+            if (_epub == null || HighlightTap(e)) return;
             var z = _settings.TapEdges ? PageNav.EdgeZone(e.GetPosition(_epubScroll).X, _epubScroll.Bounds.Width) : 0;
             if (z != 0) await EpubTurnAsync(z); else SetChrome(!_chrome);
         };
         InitAudio();
+        InitHighlights();
     }
 
     private void SetTypeFilter(int f)
@@ -98,6 +99,7 @@ public partial class MobileView
         _invertRow.IsVisible = !epub;
         _epubSheetRows.IsVisible = epub;
         _zoomPanel.IsVisible = false;
+        HideHighlightUi();
     }
 
     private async Task OpenEpubAsync(LibraryEntry entry, int? startChapter)
@@ -145,7 +147,9 @@ public partial class MobileView
         var fg = Brush(p.Tx);
         double size = _settings.EpubFontSize;
         var font = _settings.EpubSerif ? new FontFamily("Noto Serif") : null;
+        DropSelection();
         _epubPanel.Children.Clear();
+        var bi = 0;
         foreach (var b in _epub.Chapters[_page].Blocks)
         {
             var tb = new TextBlock
@@ -159,6 +163,7 @@ public partial class MobileView
                 Margin = b.Heading ? new Thickness(0, 12, 0, 4) : new Thickness(0)
             };
             if (font != null) tb.FontFamily = font;
+            DecorateBlock(tb, bi++, b.Text);
             _epubPanel.Children.Add(tb);
         }
     }

@@ -197,7 +197,7 @@ public partial class MobileView : UserControl
         _historyText.Text = string.Join("\n", VersionHistory.Lines);
         _scroll.Tapped += async (_, e) =>
         {
-            if (_pdf == null) return;
+            if (_pdf == null || HighlightTap(e)) return;
             var z = _settings.TapEdges ? PageNav.EdgeZone(e.GetPosition(_scroll).X, _scroll.Bounds.Width) : 0;
             if (z != 0) await TurnAsync(z); else SetChrome(!_chrome);
         };
@@ -711,6 +711,7 @@ public partial class MobileView : UserControl
             _statusText.Text = "";
             ApplyImageWidth();
             if (!keepScroll) _scroll.Offset = new Vector(0, 0);
+            _ = RefreshPdfHighlightsAsync();
         }
         catch (Exception ex)
         {
